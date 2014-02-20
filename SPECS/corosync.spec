@@ -20,12 +20,16 @@
 
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
-Version: 2.3.2
+Version: 2.3.3
 Release: 2%{?gitver}%{?dist}
 License: BSD
 Group: System Environment/Base
 URL: http://www.corosync.org/
 Source0: http://corosync.org/download/%{name}-%{version}%{?gittarver}.tar.gz
+
+Patch0: bz1067028-1-cpg-Refactor-mh_req_exec_cpg_procleave.patch
+Patch1: bz1067028-2-cpg-Make-sure-nodid-is-always-logged-as-hex-num.patch
+Patch2: bz1067028-3-cpg-Make-sure-left-nodes-are-really-removed.patch
 
 %if 0%{?rhel}
 ExclusiveArch: i686 x86_64
@@ -73,6 +77,9 @@ BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 
 %prep
 %setup -q -n %{name}-%{version}%{?gittarver}
+%patch0 -p1 -b .bz1067028-1
+%patch1 -p1 -b .bz1067028-2
+%patch2 -p1 -b .bz1067028-3
 
 %build
 %if %{with runautogen}
@@ -331,6 +338,30 @@ The Corosync Cluster Engine APIs.
 %{_mandir}/man8/quorum_overview.8*
 
 %changelog
+* Thu Feb 20 2014 Jan Friesse <jfriesse@redhat.com> 2.3.3-2
+- Resolves: rhbz#1067028
+
+- cpg: Refactor mh_req_exec_cpg_procleave (rhbz#1067028)
+- merge upstream commit fcf26e03036b6ae5a8ef762ea0b5691a4f790c92 (rhbz#1067028)
+- cpg: Make sure nodid is always logged as hex num (rhbz#1067028)
+- merge upstream commit 83c63b247f4030fe8123df7c9f96d7a1c8e245b1 (rhbz#1067028)
+- cpg: Make sure left nodes are really removed (rhbz#1067028)
+- merge upstream commit fbe8768f1bbab6d546023d70e7f7b91a9dc213b0 (rhbz#1067028)
+
+* Tue Jan 14 2014 Jan Friesse <jfriesse@redhat.com> - 2.3.3-1
+- Resolves: rhbz#1030559
+- Resolves: rhbz#1038652
+- Resolves: rhbz#1052049
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 2.3.2-4
+- Mass rebuild 2013-12-27
+
+* Wed Dec 04 2013 Jan Friesse <jfriesse@redhat.com> 2.3.2-3
+- Resolves: rhbz#1031832
+
+- cfgtool: return error on reload failure (rhbz#1031832)
+- merge upstream commit 7014f10123a634cf026491edc9a09d6044106116 (rhbz#1031832)
+
 * Thu Nov 7 2013 Jan Friesse <jfriesse@redhat.com> 2.3.2-2
 - Resolves: rhbz#1008561
 
