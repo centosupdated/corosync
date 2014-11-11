@@ -21,7 +21,7 @@
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
 Version: 2.3.3
-Release: 2%{?gitver}%{?dist}
+Release: 2%{?gitver}%{?dist}.1
 License: BSD
 Group: System Environment/Base
 URL: http://www.corosync.org/
@@ -30,6 +30,8 @@ Source0: http://corosync.org/download/%{name}-%{version}%{?gittarver}.tar.gz
 Patch0: bz1067028-1-cpg-Refactor-mh_req_exec_cpg_procleave.patch
 Patch1: bz1067028-2-cpg-Make-sure-nodid-is-always-logged-as-hex-num.patch
 Patch2: bz1067028-3-cpg-Make-sure-left-nodes-are-really-removed.patch
+Patch3: bz1157702-1-crypto-fix-crypto-block-rounding-padding-calculation.patch
+Patch4: bz1157702-2-Adjust-MTU-for-IPv6-correctly.patch
 
 %if 0%{?rhel}
 ExclusiveArch: i686 x86_64
@@ -80,6 +82,8 @@ BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 %patch0 -p1 -b .bz1067028-1
 %patch1 -p1 -b .bz1067028-2
 %patch2 -p1 -b .bz1067028-3
+%patch3 -p1 -b .bz1157702-1
+%patch4 -p1 -b .bz1157702-2
 
 %build
 %if %{with runautogen}
@@ -338,6 +342,14 @@ The Corosync Cluster Engine APIs.
 %{_mandir}/man8/quorum_overview.8*
 
 %changelog
+* Mon Nov 03 2014 Jan Friesse <jfriesse@redhat.com> 2.3.3-2.1
+- Resolves: rhbz#1157702
+
+- [crypto] fix crypto block rounding/padding calculation (rhbz#1157702)
+- merge upstream commit 239e2397820f9fa7ef430ebef0947ec1246eb50f (rhbz#1157702)
+- Adjust MTU for IPv6 correctly (rhbz#1157702)
+- merge upstream commit 03f95ddaa1d223e1e93788a307dc1b36d86b22b5 (rhbz#1157702)
+
 * Thu Feb 20 2014 Jan Friesse <jfriesse@redhat.com> 2.3.3-2
 - Resolves: rhbz#1067028
 
