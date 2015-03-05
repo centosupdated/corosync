@@ -20,21 +20,23 @@
 
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
-Version: 2.3.3
-Release: 2%{?gitver}%{?dist}.1
+Version: 2.3.4
+Release: 4%{?gitver}%{?dist}
 License: BSD
 Group: System Environment/Base
 URL: http://www.corosync.org/
 Source0: http://corosync.org/download/%{name}-%{version}%{?gittarver}.tar.gz
 
-Patch0: bz1067028-1-cpg-Refactor-mh_req_exec_cpg_procleave.patch
-Patch1: bz1067028-2-cpg-Make-sure-nodid-is-always-logged-as-hex-num.patch
-Patch2: bz1067028-3-cpg-Make-sure-left-nodes-are-really-removed.patch
-Patch3: bz1157702-1-crypto-fix-crypto-block-rounding-padding-calculation.patch
-Patch4: bz1157702-2-Adjust-MTU-for-IPv6-correctly.patch
+Patch0: bz1136429-1-crypto-fix-crypto-block-rounding-padding-calculation.patch
+Patch1: bz1136429-2-Adjust-MTU-for-IPv6-correctly.patch
+Patch2: bz1149916-1-init-Don-t-wait-for-ipc-if-corosync-doesn-t-start.patch
+Patch3: bz1078361-1-manpage-Fix-English.patch
+Patch4: bz1078361-2-Store-configuration-values-used-by-totem-to-cmap.patch
+Patch5: bz1078361-3-man-page-Improve-description-of-token-timeout.patch
+Patch6: bz1184154-1-Handle-adding-and-removing-UDPU-members-atomically.patch
 
 %if 0%{?rhel}
-ExclusiveArch: i686 x86_64
+ExclusiveArch: i686 x86_64 s390x
 %endif
 
 # Runtime bits
@@ -79,11 +81,13 @@ BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 
 %prep
 %setup -q -n %{name}-%{version}%{?gittarver}
-%patch0 -p1 -b .bz1067028-1
-%patch1 -p1 -b .bz1067028-2
-%patch2 -p1 -b .bz1067028-3
-%patch3 -p1 -b .bz1157702-1
-%patch4 -p1 -b .bz1157702-2
+%patch0 -p1 -b .bz1136429-1
+%patch1 -p1 -b .bz1136429-2
+%patch2 -p1 -b .bz1149916-1
+%patch3 -p1 -b .bz1078361-1
+%patch4 -p1 -b .bz1078361-2
+%patch5 -p1 -b .bz1078361-3
+%patch6 -p1 -b .bz1184154-1
 
 %build
 %if %{with runautogen}
@@ -150,6 +154,9 @@ rm -rf %{buildroot}%{_docdir}/*
 mkdir -p %{buildroot}%{_sysconfdir}/sysconfig
 install -m 644 tools/corosync-notifyd.sysconfig.example \
    %{buildroot}%{_sysconfdir}/sysconfig/corosync-notifyd
+# /etc/sysconfig/corosync
+install -m 644 init/corosync.sysconfig.example \
+   %{buildroot}%{_sysconfdir}/sysconfig/corosync
 
 %clean
 rm -rf %{buildroot}
@@ -206,6 +213,7 @@ fi
 %config(noreplace) %{_sysconfdir}/corosync/corosync.conf.example
 %config(noreplace) %{_sysconfdir}/corosync/corosync.conf.example.udpu
 %config(noreplace) %{_sysconfdir}/sysconfig/corosync-notifyd
+%config(noreplace) %{_sysconfdir}/sysconfig/corosync
 %if %{with dbus}
 %{_sysconfdir}/dbus-1/system.d/corosync-signals.conf
 %endif
@@ -342,13 +350,179 @@ The Corosync Cluster Engine APIs.
 %{_mandir}/man8/quorum_overview.8*
 
 %changelog
-* Mon Nov 03 2014 Jan Friesse <jfriesse@redhat.com> 2.3.3-2.1
-- Resolves: rhbz#1157702
+* Wed Jan 21 2015 Jan Friesse <jfriesse@redhat.com> 2.3.4-4
+- Resolves: rhbz#1184154
 
-- [crypto] fix crypto block rounding/padding calculation (rhbz#1157702)
-- merge upstream commit 239e2397820f9fa7ef430ebef0947ec1246eb50f (rhbz#1157702)
-- Adjust MTU for IPv6 correctly (rhbz#1157702)
-- merge upstream commit 03f95ddaa1d223e1e93788a307dc1b36d86b22b5 (rhbz#1157702)
+- Handle adding and removing UDPU members atomically (rhbz#1184154)
+- merge upstream commit d77cec24d0025d353681762fe707794c621665c7 (rhbz#1184154)
+
+* Mon Oct 13 2014 Jan Friesse <jfriesse@redhat.com> 2.3.4-3
+- Resolves: rhbz#1078361
+- Resolves: rhbz#1136429
+- Resolves: rhbz#1149916
+
+- [crypto] fix crypto block rounding/padding calculation (rhbz#1136429)
+- merge upstream commit 239e2397820f9fa7ef430ebef0947ec1246eb50f (rhbz#1136429)
+- Adjust MTU for IPv6 correctly (rhbz#1136429)
+- merge upstream commit 03f95ddaa1d223e1e93788a307dc1b36d86b22b5 (rhbz#1136429)
+- init: Don't wait for ipc if corosync doesn't start (rhbz#1149916)
+- merge upstream commit b627844f3d5c5788bd8bb140d8852ba666da16aa (rhbz#1149916)
+- manpage: Fix English (rhbz#1078361)
+- merge upstream commit f77a61ac1795e794244440e1bfe804f02cc5d2b6 (rhbz#1078361)
+- Store configuration values used by totem to cmap (rhbz#1078361)
+- merge upstream commit bb52fc2774ef690d6bb951fe9cc34e5b373caffe (rhbz#1078361)
+- man page: Improve description of token timeout (rhbz#1078361)
+- merge upstream commit 57539d1abc09e5aef322cb9cca5b3e6c496cfae9 (rhbz#1078361)
+
+* Fri Sep 12 2014 Fabio M. Di Nitto <fdinitto@redhat.com> 2.3.4-2
+- Resolves: rhbz#1140915
+
+* Tue Aug 26 2014 Jan Friesse <jfriesse@redhat.com> 2.3.4-1
+- Resolves: rhbz#1108522
+
+* Tue Aug 26 2014 Jan Friesse <jfriesse@redhat.com> 2.3.3-3
+- Resolves: rhbz#1059607
+- Resolves: rhbz#1069254
+- Resolves: rhbz#1074673
+- Resolves: rhbz#1078361
+- Resolves: rhbz#1078363
+- Resolves: rhbz#1085468
+- Resolves: rhbz#1086233
+- Resolves: rhbz#1108508
+- Resolves: rhbz#1108511
+- Resolves: rhbz#1108522
+- Resolves: rhbz#1108525
+- Resolves: rhbz#1108708
+- Resolves: rhbz#1117911
+
+- Free object allocated at quorum_register_callback (rhbz#1059607)
+- merge upstream commit fa71067a93ea99d8dc4812e3a028ae154216a91a (rhbz#1059607)
+- votequorum: Add extended options to auto_tie_breaker (rhbz#1059607)
+- merge upstream commit 90d448af3b4b4508ca890cce67113cb226475d3b (rhbz#1059607)
+- totemsrp: Fix typo with cont gather (rhbz#1108508)
+- merge upstream commit 38c04d9a66ba41dae14a57eba119dabb31cbb18f (rhbz#1108508)
+- mon: Make mon compilable with libstatgrab ver 0.9 (rhbz#1108511)
+- merge upstream commit e1e2390b61fb5d47a8639f2538721675dd411b08 (rhbz#1108511)
+- mon: Fix comparsion typo (rhbz#1108511)
+- merge upstream commit 57ff693b70cb7aaa81e52e9d24f38aa0399a8c46 (rhbz#1108511)
+- mon: Pass correct pointer to inst (rhbz#1108511)
+- merge upstream commit 099f704cdddfb3b72fe93fb1f4fc777672eb9fdf (rhbz#1108511)
+- mon: Make monitoring work (rhbz#1108511)
+- merge upstream commit ff67daa55f6cfcb48357a8fddaa312b9fb49602b (rhbz#1108511)
+- votequorum: Properly initialize atb and atb_string (rhbz#1059607)
+- merge upstream commit e1801ba49738a3ae2ba3ca08c2b74dda5ff9056c (rhbz#1059607)
+- config: Handle totem_set_volatile_defaults errors (rhbz#1078361)
+- merge upstream commit 2f0cad20a9a368683fd59a869b2cb360bd31f95b (rhbz#1078361)
+- Log: Make reload of logging work (rhbz#1078361)
+- merge upstream commit 1b6abcc7d5afd4651efcdba1a65effb259f6ee3e (rhbz#1078361)
+- Really clear totemconfig nodes on reload (rhbz#1078361)
+- merge upstream commit eeb2384157351ff460be0648d954e5e97213d532 (rhbz#1078361)
+- totemconfig: Key change process dependencies (rhbz#1078361)
+- merge upstream commit b95ebd640eb45267d69822c8292a0098a8e4180e (rhbz#1078361)
+- totemconfig: Log errors on key change and reload (rhbz#1078361)
+- merge upstream commit 9a8de87c34071f54a9e3b545a1a7460d64568579 (rhbz#1078361)
+- Add token_coefficient option (rhbz#1078361)
+- merge upstream commit 58176d6779a0f5ff23dabf61dff7544db29af25a (rhbz#1078361)
+- init: Make init script configurable (rhbz#1078363)
+- merge upstream commit 1f7e78ab9cc686a7528ac4601651ded9d204b01f (rhbz#1078363)
+- config: Allow dynamic change of token_coefficient (rhbz#1078361)
+- merge upstream commit 7557fdec487cb5fad7c449949ba58496bd396458 (rhbz#1078361)
+- upstart: Make job conf file configurable (rhbz#1108522)
+- merge upstream commit d23ee6a3e0d5299f488bf9abed98f1853fd0e8b0 (rhbz#1108522)
+- Indent: Remove space in negation of expression (rhbz#1108522)
+- merge upstream commit b6e2c8024dd314ce17eac4f3f83a2320ebb7017d (rhbz#1108522)
+- Indent: Remove newline before else branch start (rhbz#1108522)
+- merge upstream commit d0dc9ae93c6f41ab9139242d754428fcf9bcc653 (rhbz#1108522)
+- totemiba: Add multicast recovery (rhbz#1108522)
+- merge upstream commit 4d6a18d8a5c0001f2eaeebb79d75f999c671cb74 (rhbz#1108522)
+- totemiba: Fix incorrect failed log message (rhbz#1108522)
+- merge upstream commit e905f92bf532c291d9be23b6a16d972f36d5d464 (rhbz#1108522)
+- logsys: Log error if blackbox cannot be created (rhbz#1108525)
+- merge upstream commit 19c5b63ff5fae43c2acf28ce95cca6460f500176 (rhbz#1108525)
+- logsys: Log warning if flightrecorder init fails (rhbz#1108525)
+- merge upstream commit 8f13a983204c2bc16c7490cee6db90138ecc43f1 (rhbz#1108525)
+- Introduce get_run_dir function (rhbz#1108525)
+- merge upstream commit d310b251c3ba5e92c7ca1b8f6f8197d71141a8d6 (rhbz#1108525)
+- Move ringid store and load from totem library (rhbz#1108525)
+- merge upstream commit da46ecfc3087de97ad9a76fe6a156f10170503a2 (rhbz#1108525)
+- init: change return value when starting corosync (rhbz#1078363)
+- merge upstream commit 7a6cc6b5a2f6ec5d88e52e34e62f18db1915afd7 (rhbz#1078363)
+- Install doc: Correct a typo (rhbz#1108522)
+- merge upstream commit a64696698718071e4e531a5a3332c363742c550b (rhbz#1108522)
+- coroparse: More strict numbers parsing (rhbz#1108708)
+- merge upstream commit 4e9716ed30ffe6a5750f5c6c2565815e88413c23 (rhbz#1108708)
+- Doc: Enhance INSTALL file a bit (rhbz#1108522)
+- merge upstream commit e8a5c56ab27fff4beef910804841d73aaa17a6a1 (rhbz#1108522)
+- Make config.reload_in_progress key read only (rhbz#1085468)
+- merge upstream commit c8e3f14fdb284aadf023d7e62c0f951181f21736 (rhbz#1085468)
+- votequorum: Do not process events during reload (rhbz#1085468)
+- merge upstream commit 72cf15af27ea9dbf918839ac44929ed9c65eea5e (rhbz#1085468)
+- systemd: Config example for corosync wd service (rhbz#1108522)
+- merge upstream commit f6d6a9b0a0ca99a201bb9e9353a05075b700bcbd (rhbz#1108522)
+- fix memory leak produced by 'corosync -v' (rhbz#1117911)
+- merge upstream commit cc80c8567d6eec1d136f9e85d2f8dfb957337eef (rhbz#1117911)
+- Handle SIGSEGV and SIGABRT signals (rhbz#1117911)
+- merge upstream commit 384760cb670836dc37e243f594612c6e68f44351 (rhbz#1117911)
+- Fix compiler warning introduced by previous patch (rhbz#1117911)
+- merge upstream commit dfaca4b10a005681230a81e229384b6cd239b4f6 (rhbz#1117911)
+- corosync-cmapctl: Allow -p option to delete keys (rhbz#1108522)
+- merge upstream commit 7a4bb37723777bf6bcd08035696d8d7317c0ce1d (rhbz#1108522)
+- Implement config file testing mode (rhbz#1108522)
+- merge upstream commit e3ffd4fedc8158cdb5057f9fe40b6459e3d85846 (rhbz#1108522)
+- cleanup after test-driver (rhbz#1108522)
+- merge upstream commit c7ebb09530349b7b1bbec7b1d9ef4b05ad186a63 (rhbz#1108522)
+- be consistent in using CPPFLAGS vs CFLAGS (rhbz#1108522)
+- merge upstream commit 84b9e5989aa4a7090aeccbeb6cb8910735274a65 (rhbz#1108522)
+- Slightly rework corosync-keygen. (rhbz#1108522)
+- merge upstream commit 520fe686c5e45f0f7143e749a3f6c2001a2ea0d7 (rhbz#1108522)
+- totemconfig: Free ifaddrs list (rhbz#1108522)
+- merge upstream commit dc35bfae6213256fd7f0d5bf4dd9d5fa0f77a6f6 (rhbz#1108522)
+- totemconfig: totem_config_get_ip_version (rhbz#1108522)
+- merge upstream commit 10c80f454e70b42fc394d3326af1eb81c4be0d75 (rhbz#1108522)
+- totemconfig: refactor nodelist_to_interface func (rhbz#1108522)
+- merge upstream commit 63bf09776fb84e939cd56ec2c2d1bbea97c2e0e1 (rhbz#1108522)
+- corosync-keygen: Replace printf/exit call with err (rhbz#1108522)
+- merge upstream commit 0ce8d51c6d989c4e62d8c1f3fc42785c4f3d250c (rhbz#1108522)
+- config: Fix typos (rhbz#1108522)
+- merge upstream commit 3b8365e80668eea55bdd3f7178693c82884331ae (rhbz#1108522)
+- totemconfig: Make sure join timeout is less than consensus (rhbz#1074673)
+- merge upstream commit 88dbb9f722122f04dc7c95681375a53a3a1301a5 (rhbz#1074673)
+- votequorum: Return current ring id in callback (rhbz#1108522)
+- merge upstream commit 5f6f68805c48f8f72f66f7fff9abc44b4c65df1e (rhbz#1108522)
+- votequorum: Add ring id to poll call (rhbz#1108522)
+- merge upstream commit b8902464d1b040326108ce7ec0934c1de5fe04ee (rhbz#1108522)
+- ipc: Process votequorum messages during sync (rhbz#1108522)
+- merge upstream commit 7cad804629fe7d936d098569122f84979959b554 (rhbz#1108522)
+- votequorum: Block sync until qdevice poll (rhbz#1108522)
+- merge upstream commit b4c99346352ce39cf96f7b12943811c896b89caa (rhbz#1108522)
+- testvotequorum2: Opt for polling with old ringid (rhbz#1108522)
+- merge upstream commit f8413350b2df4e37822e6d34e9337da87993d271 (rhbz#1108522)
+- votequorum: Make qdev timeout in sync configurable (rhbz#1108522)
+- merge upstream commit 17488909d4ae0dc948eb9a4a15133570faaf9c0b (rhbz#1108522)
+- Cancel token holding while in retransmition (rhbz#1108522)
+- merge upstream commit f135b680967aaef1d466f40170c75ae3e470e147 (rhbz#1108522)
+- votequorum: Add cmap key to reset wait_for_all (rhbz#1086233)
+- merge upstream commit cbf753405b7924e48aa1838cc1d14044229449b3 (rhbz#1086233)
+- quorumtool: Sort output by nodeid (rhbz#1108522)
+- merge upstream commit ddb017fa0e2026ee4f0d05e9bf780898c32c129a (rhbz#1108522)
+- YKD: Fix loading of YKD quorum module (rhbz#1108522)
+- merge upstream commit 02f58aec9cd53887aa1dfe1616fcbb32671987d4 (rhbz#1108522)
+- corosync-quorumtool: add sort options (rhbz#1108522)
+- merge upstream commit f53580c2c1c8fa621cbc18de81974811799bafd8 (rhbz#1108522)
+- TODO: Remove TODO file (rhbz#1108522)
+- merge upstream commit c9232d5d6cbfb1e4de9eb09afadda630ad4fee83 (rhbz#1108522)
+- Makefile: Do not install TODO file (rhbz#1108522)
+- merge upstream commit 4b7293da7a03253a7f96401642e1afb006e7750c (rhbz#1108522)
+- totem: Inform RRP about membership changes (rhbz#1069254)
+- merge upstream commit acb55cdb03808a4cea745b1b6a80c7ef1769880f (rhbz#1069254)
+- totemnet: Add totemnet_member_set_active (rhbz#1069254)
+- merge upstream commit 4c717942cf5f35902be630f393b81a03a81bb194 (rhbz#1069254)
+- totemrrp: Implement *_membership_changed (rhbz#1069254)
+- merge upstream commit 371a99e96147f600510bd9d819b92a4de94fcc30 (rhbz#1069254)
+- totemudpu: Implement member_set_active (rhbz#1069254)
+- merge upstream commit 71f1b99649329ab06309791d0a621d3cfbb74bdb (rhbz#1069254)
+- totemudpu: Send msgs to all members occasionally (rhbz#1069254)
+- merge upstream commit 2429481b96d895c366ca27c82a2bd7cfee55af15 (rhbz#1069254)
 
 * Thu Feb 20 2014 Jan Friesse <jfriesse@redhat.com> 2.3.3-2
 - Resolves: rhbz#1067028
