@@ -21,7 +21,7 @@
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
 Version: 2.3.4
-Release: 4%{?gitver}%{?dist}
+Release: 4%{?gitver}%{?dist}.1
 License: BSD
 Group: System Environment/Base
 URL: http://www.corosync.org/
@@ -34,6 +34,8 @@ Patch3: bz1078361-1-manpage-Fix-English.patch
 Patch4: bz1078361-2-Store-configuration-values-used-by-totem-to-cmap.patch
 Patch5: bz1078361-3-man-page-Improve-description-of-token-timeout.patch
 Patch6: bz1184154-1-Handle-adding-and-removing-UDPU-members-atomically.patch
+Patch7: bz1205336-1-Votequorum-Fix-auto_tie_breaker-default.patch
+Patch8: bz1205338-1-Don-t-allow-both-two_node-and-auto_tie_breaker-in-co.patch
 
 %if 0%{?rhel}
 ExclusiveArch: i686 x86_64 s390x
@@ -88,6 +90,8 @@ BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 %patch4 -p1 -b .bz1078361-2
 %patch5 -p1 -b .bz1078361-3
 %patch6 -p1 -b .bz1184154-1
+%patch7 -p1 -b .bz1205336-1
+%patch8 -p1 -b .bz1205338-1
 
 %build
 %if %{with runautogen}
@@ -350,6 +354,15 @@ The Corosync Cluster Engine APIs.
 %{_mandir}/man8/quorum_overview.8*
 
 %changelog
+* Wed Mar 25 2015 Jan Friesse <jfriesse@redhat.com> 2.3.4-4.1
+- Resolves: rhbz#1205336
+- Resolves: rhbz#1205338
+
+- Votequorum: Fix auto_tie_breaker default (rhbz#1205336)
+- merge upstream commit 314a01c98e5f98ff686333966dbe675935b7b6a8 (rhbz#1205336)
+- Don't allow both two_node and auto_tie_breaker in corosync.conf (rhbz#1205338)
+- merge upstream commit c832ade034fa737561ccabefbe417c9d7855d970 (rhbz#1205338)
+
 * Wed Jan 21 2015 Jan Friesse <jfriesse@redhat.com> 2.3.4-4
 - Resolves: rhbz#1184154
 
