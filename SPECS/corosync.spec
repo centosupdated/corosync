@@ -21,7 +21,7 @@
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
 Version: 2.3.4
-Release: 4%{?gitver}%{?dist}.1
+Release: 4%{?gitver}%{?dist}.3
 License: BSD
 Group: System Environment/Base
 URL: http://www.corosync.org/
@@ -36,6 +36,9 @@ Patch5: bz1078361-3-man-page-Improve-description-of-token-timeout.patch
 Patch6: bz1184154-1-Handle-adding-and-removing-UDPU-members-atomically.patch
 Patch7: bz1205336-1-Votequorum-Fix-auto_tie_breaker-default.patch
 Patch8: bz1205338-1-Don-t-allow-both-two_node-and-auto_tie_breaker-in-co.patch
+Patch9: bz1260002-1-Set-RR-priority-by-default.patch
+Patch10: bz1260719-1-quorum-don-t-allow-quorum_trackstart-to-be-called-tw.patch
+Patch11: bz1260719-2-votequorum-Fix-auto_tie_breaker-behaviour-in-odd-siz.patch
 
 %if 0%{?rhel}
 ExclusiveArch: i686 x86_64 s390x
@@ -92,6 +95,9 @@ BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 %patch6 -p1 -b .bz1184154-1
 %patch7 -p1 -b .bz1205336-1
 %patch8 -p1 -b .bz1205338-1
+%patch9 -p1 -b .bz1260002-1
+%patch10 -p1 -b .bz1260719-1
+%patch11 -p1 -b .bz1260719-2
 
 %build
 %if %{with runautogen}
@@ -354,6 +360,20 @@ The Corosync Cluster Engine APIs.
 %{_mandir}/man8/quorum_overview.8*
 
 %changelog
+* Mon Sep 07 2015 Jan Friesse <jfriesse@redhat.com> 2.3.4-4.3
+- Resolves: rhbz#1260719
+
+- quorum: don't allow quorum_trackstart to be called twice (rhbz#1260719)
+- merge upstream commit 82526d2fe9137e8b604f1bbae6d6e39ba41377f9 (rhbz#1260719)
+- votequorum: Fix auto_tie_breaker behaviour in odd-sized clusters (rhbz#1260719)
+- merge upstream commit b9f5c290b7dedd0a677cdfc25db7dd111245a745 (rhbz#1260719)
+
+* Fri Sep 04 2015 Jan Friesse <jfriesse@redhat.com> 2.3.4-4.2
+- Resolves: rhbz#1260002
+
+- Set RR priority by default (rhbz#1260002)
+- merge upstream commit 177ef0e5240b4060ff5b14eab6f2eefee3aa777d (rhbz#1260002)
+
 * Wed Mar 25 2015 Jan Friesse <jfriesse@redhat.com> 2.3.4-4.1
 - Resolves: rhbz#1205336
 - Resolves: rhbz#1205338
