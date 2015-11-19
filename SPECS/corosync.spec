@@ -21,7 +21,7 @@
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
 Version: 2.3.4
-Release: 4%{?gitver}%{?dist}.3
+Release: 7%{?gitver}%{?dist}
 License: BSD
 Group: System Environment/Base
 URL: http://www.corosync.org/
@@ -34,11 +34,28 @@ Patch3: bz1078361-1-manpage-Fix-English.patch
 Patch4: bz1078361-2-Store-configuration-values-used-by-totem-to-cmap.patch
 Patch5: bz1078361-3-man-page-Improve-description-of-token-timeout.patch
 Patch6: bz1184154-1-Handle-adding-and-removing-UDPU-members-atomically.patch
-Patch7: bz1205336-1-Votequorum-Fix-auto_tie_breaker-default.patch
-Patch8: bz1205338-1-Don-t-allow-both-two_node-and-auto_tie_breaker-in-co.patch
-Patch9: bz1260002-1-Set-RR-priority-by-default.patch
-Patch10: bz1260719-1-quorum-don-t-allow-quorum_trackstart-to-be-called-tw.patch
-Patch11: bz1260719-2-votequorum-Fix-auto_tie_breaker-behaviour-in-odd-siz.patch
+Patch7: bz1197091-1-Votequorum-Fix-auto_tie_breaker-default.patch
+Patch8: bz1197671-1-Don-t-allow-both-two_node-and-auto_tie_breaker-in-co.patch
+Patch9: bz773464-1-config-Make-sure-user-doesn-t-mix-IPv6-and-IPv4.patch
+Patch10: bz773464-2-config-Process-broadcast-option-consistently.patch
+Patch11: bz773464-3-config-Ensure-mcast-address-port-differs-for-rrp.patch
+Patch12: bz1234261-1-Reset-timer_problem_decrementer-on-fault.patch
+Patch13: bz773464-4-automake-Check-minimum-automake-version.patch
+Patch14: bz1170347-1-Set-RR-priority-by-default.patch
+Patch15: bz773464-5-Log-auto-recovery-of-ring-only-once.patch
+Patch16: bz1234261-2-totem-Ignore-duplicated-commit-tokens-in-recovery.patch
+Patch17: bz1234266-1-corosync_ring_id_store-Use-safer-permissions.patch
+Patch18: bz773464-6-totemsrp-Format-member-list-log-as-unsigned-int.patch
+Patch19: bz682771-1-cpg-Add-support-for-messages-larger-than-1Mb.patch
+Patch20: bz682771-2-Really-add-cpghum.patch
+Patch21: bz1229194-1-quorum-don-t-allow-quorum_trackstart-to-be-called-tw.patch
+Patch22: bz773464-7-totemconfig-Check-for-duplicate-nodeids.patch
+Patch23: bz773464-8-totem-Log-a-message-if-JOIN-or-LEAVE-message-is-igno.patch
+Patch24: bz773464-9-totemsrp-Improve-logging-of-left-down-nodes.patch
+Patch25: bz1229194-2-votequorum-Fix-auto_tie_breaker-behaviour-in-odd-siz.patch
+Patch26: bz1226842-1-Add-note-about-rrp-active-beeing-unsupported.patch
+Patch27: bz1225441-1-Log-Add-logrotate-configuration-file.patch
+Patch28: bz682771-3-Don-t-link-with-libz-when-not-needed.patch
 
 %if 0%{?rhel}
 ExclusiveArch: i686 x86_64 s390x
@@ -57,6 +74,7 @@ Obsoletes: cman, clusterlib, clusterlib-devel
 BuildRequires: groff
 BuildRequires: libqb-devel >= 0.14.2
 BuildRequires: nss-devel
+BuildRequires: zlib-devel
 %if %{with runautogen}
 BuildRequires: autoconf automake libtool
 %endif
@@ -93,11 +111,28 @@ BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 %patch4 -p1 -b .bz1078361-2
 %patch5 -p1 -b .bz1078361-3
 %patch6 -p1 -b .bz1184154-1
-%patch7 -p1 -b .bz1205336-1
-%patch8 -p1 -b .bz1205338-1
-%patch9 -p1 -b .bz1260002-1
-%patch10 -p1 -b .bz1260719-1
-%patch11 -p1 -b .bz1260719-2
+%patch7 -p1 -b .bz1197091-1
+%patch8 -p1 -b .bz1197671-1
+%patch9 -p1 -b .bz773464-1
+%patch10 -p1 -b .bz773464-2
+%patch11 -p1 -b .bz773464-3
+%patch12 -p1 -b .bz1234261-1
+%patch13 -p1 -b .bz773464-4
+%patch14 -p1 -b .bz1170347-1
+%patch15 -p1 -b .bz773464-5
+%patch16 -p1 -b .bz1234261-2
+%patch17 -p1 -b .bz1234266-1
+%patch18 -p1 -b .bz773464-6
+%patch19 -p1 -b .bz682771-1
+%patch20 -p1 -b .bz682771-2
+%patch21 -p1 -b .bz1229194-1
+%patch22 -p1 -b .bz773464-7
+%patch23 -p1 -b .bz773464-8
+%patch24 -p1 -b .bz773464-9
+%patch25 -p1 -b .bz1229194-2
+%patch26 -p1 -b .bz1226842-1
+%patch27 -p1 -b .bz1225441-1
+%patch28 -p1 -b .bz682771-3
 
 %build
 %if %{with runautogen}
@@ -224,6 +259,7 @@ fi
 %config(noreplace) %{_sysconfdir}/corosync/corosync.conf.example.udpu
 %config(noreplace) %{_sysconfdir}/sysconfig/corosync-notifyd
 %config(noreplace) %{_sysconfdir}/sysconfig/corosync
+%config(noreplace) %{_sysconfdir}/logrotate.d/corosync
 %if %{with dbus}
 %{_sysconfdir}/dbus-1/system.d/corosync-signals.conf
 %endif
@@ -360,28 +396,69 @@ The Corosync Cluster Engine APIs.
 %{_mandir}/man8/quorum_overview.8*
 
 %changelog
-* Mon Sep 07 2015 Jan Friesse <jfriesse@redhat.com> 2.3.4-4.3
-- Resolves: rhbz#1260719
+* Mon Jun 22 2015 Jan Friesse <jfriesse@redhat.com> 2.3.4-7
+- Related: rhbz#682771
 
-- quorum: don't allow quorum_trackstart to be called twice (rhbz#1260719)
-- merge upstream commit 82526d2fe9137e8b604f1bbae6d6e39ba41377f9 (rhbz#1260719)
-- votequorum: Fix auto_tie_breaker behaviour in odd-sized clusters (rhbz#1260719)
-- merge upstream commit b9f5c290b7dedd0a677cdfc25db7dd111245a745 (rhbz#1260719)
+- Don't link with libz when not needed (rhbz#682771)
+- merge upstream commit 145f9279d12cf0b981494bbd4dabbc9c3641378e (rhbz#682771)
 
-* Fri Sep 04 2015 Jan Friesse <jfriesse@redhat.com> 2.3.4-4.2
-- Resolves: rhbz#1260002
+* Mon Jun 22 2015 Jan Friesse <jfriesse@redhat.com> 2.3.4-6
+- Resolves: rhbz#1170347
+- Resolves: rhbz#1225441
+- Resolves: rhbz#1226842
+- Resolves: rhbz#1229194
+- Resolves: rhbz#1234261
+- Resolves: rhbz#1234266
+- Resolves: rhbz#682771
+- Resolves: rhbz#773464
 
-- Set RR priority by default (rhbz#1260002)
-- merge upstream commit 177ef0e5240b4060ff5b14eab6f2eefee3aa777d (rhbz#1260002)
+- config: Make sure user doesn't mix IPv6 and IPv4 (rhbz#773464)
+- merge upstream commit 6c028d4d9c53decaa9469c792ac68fd2a886e7d9 (rhbz#773464)
+- config: Process broadcast option consistently (rhbz#773464)
+- merge upstream commit 70bd35fc06e68a010d780dfa39bd68d4bd2f7da7 (rhbz#773464)
+- config: Ensure mcast address/port differs for rrp (rhbz#773464)
+- merge upstream commit 6449bea835c90045baa23e3e041fed1df2abf070 (rhbz#773464)
+- Reset timer_problem_decrementer on fault (rhbz#1234261)
+- merge upstream commit 8f284b26b3331e1ab252969ba65543e6d9217ab1 (rhbz#1234261)
+- automake: Check minimum automake version (rhbz#773464)
+- merge upstream commit 114b826c67126fe1f690ad976b5217a8487994a4 (rhbz#773464)
+- Set RR priority by default (rhbz#1170347)
+- merge upstream commit 177ef0e5240b4060ff5b14eab6f2eefee3aa777d (rhbz#1170347)
+- Log auto-recovery of ring only once (rhbz#773464)
+- merge upstream commit e0ac861efdc32831366a2b5f5cc1d61e2ffa5504 (rhbz#773464)
+- totem: Ignore duplicated commit tokens in recovery (rhbz#1234261)
+- merge upstream commit 4ee84c51fa73c4ec7cbee922111a140a3aaf75df (rhbz#1234261)
+- corosync_ring_id_store: Use safer permissions (rhbz#1234266)
+- merge upstream commit 252b38ab8a62ff083e83b1d6f514109f7b7cbb42 (rhbz#1234266)
+- totemsrp: Format member list log as unsigned int (rhbz#773464)
+- merge upstream commit 5d9acc5604eb4e8a739cb37a4ad46bcc5ad8deb6 (rhbz#773464)
+- cpg: Add support for messages larger than 1Mb (rhbz#682771)
+- merge upstream commit 8cc8e513633a1a8b12c416e32fb5362fcf4d65dd (rhbz#682771)
+- Really add cpghum (rhbz#682771)
+- merge upstream commit 3842ba6080e00fd9484a2a875d982e149f67bc44 (rhbz#682771)
+- quorum: don't allow quorum_trackstart to be called twice (rhbz#1229194)
+- merge upstream commit 82526d2fe9137e8b604f1bbae6d6e39ba41377f9 (rhbz#1229194)
+- totemconfig: Check for duplicate nodeids (rhbz#773464)
+- merge upstream commit 997074cc3e1ea425ca63e453b7e2181741bdcef0 (rhbz#773464)
+- totem: Log a message if JOIN or LEAVE message is ignored (rhbz#773464)
+- merge upstream commit 53f67a2a7914228f1a406aad61ea6768525e11b0 (rhbz#773464)
+- totemsrp: Improve logging of left/down nodes (rhbz#773464)
+- merge upstream commit ab8942f6260fde93824ed2a18e09e572b59ceb25 (rhbz#773464)
+- votequorum: Fix auto_tie_breaker behaviour in odd-sized clusters (rhbz#1229194)
+- merge upstream commit b9f5c290b7dedd0a677cdfc25db7dd111245a745 (rhbz#1229194)
+- Add note about rrp active beeing unsupported (rhbz#1226842)
+- merge upstream commit 219965f4fe694eaaf2eb4ea05cdc7e35f5146114 (rhbz#1226842)
+- Log: Add logrotate configuration file (rhbz#1225441)
+- merge upstream commit aabbace625b3c68332b4356887378fca81f8f387 (rhbz#1225441)
 
-* Wed Mar 25 2015 Jan Friesse <jfriesse@redhat.com> 2.3.4-4.1
-- Resolves: rhbz#1205336
-- Resolves: rhbz#1205338
+* Wed Mar 25 2015 Jan Friesse <jfriesse@redhat.com> 2.3.4-5
+- Resolves: rhbz#1197091
+- Resolves: rhbz#1197671
 
-- Votequorum: Fix auto_tie_breaker default (rhbz#1205336)
-- merge upstream commit 314a01c98e5f98ff686333966dbe675935b7b6a8 (rhbz#1205336)
-- Don't allow both two_node and auto_tie_breaker in corosync.conf (rhbz#1205338)
-- merge upstream commit c832ade034fa737561ccabefbe417c9d7855d970 (rhbz#1205338)
+- Votequorum: Fix auto_tie_breaker default (rhbz#1197091)
+- merge upstream commit 314a01c98e5f98ff686333966dbe675935b7b6a8 (rhbz#1197091)
+- Don't allow both two_node and auto_tie_breaker in corosync.conf (rhbz#1197671)
+- merge upstream commit c832ade034fa737561ccabefbe417c9d7855d970 (rhbz#1197671)
 
 * Wed Jan 21 2015 Jan Friesse <jfriesse@redhat.com> 2.3.4-4
 - Resolves: rhbz#1184154

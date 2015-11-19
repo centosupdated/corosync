@@ -1,0 +1,36 @@
+From 5d9acc5604eb4e8a739cb37a4ad46bcc5ad8deb6 Mon Sep 17 00:00:00 2001
+From: Andrey N. Groshev <greenx@yandex.ru>
+Date: Tue, 3 Mar 2015 05:56:12 +0300
+Subject: [PATCH] totemsrp: Format member list log as unsigned int
+
+Signed-off-by: Andrey N. Groshev <greenx@yandex.ru>
+Reviewed-by: Jan Friesse <jfriesse@redhat.com>
+---
+ exec/totemsrp.c |    4 ++--
+ 1 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/exec/totemsrp.c b/exec/totemsrp.c
+index b05773a..6357f5a 100644
+--- a/exec/totemsrp.c
++++ b/exec/totemsrp.c
+@@ -1999,7 +1999,7 @@ static void memb_state_operational_enter (struct totemsrp_instance *instance)
+ 		int sptr = 0;
+ 		sptr += snprintf(joined_node_msg, sizeof(joined_node_msg)-sptr, " joined:");
+ 		for (i=0; i< joined_list_entries; i++) {
+-			sptr += snprintf(joined_node_msg+sptr, sizeof(joined_node_msg)-sptr, " %d", joined_list_totemip[i]);
++			sptr += snprintf(joined_node_msg+sptr, sizeof(joined_node_msg)-sptr, " %u", joined_list_totemip[i]);
+ 		}
+ 	}
+ 	else {
+@@ -2010,7 +2010,7 @@ static void memb_state_operational_enter (struct totemsrp_instance *instance)
+ 		int sptr = 0;
+ 		sptr += snprintf(left_node_msg, sizeof(left_node_msg)-sptr, " left:");
+ 		for (i=0; i< instance->my_left_memb_entries; i++) {
+-			sptr += snprintf(left_node_msg+sptr, sizeof(left_node_msg)-sptr, " %d", left_list[i]);
++			sptr += snprintf(left_node_msg+sptr, sizeof(left_node_msg)-sptr, " %u", left_list[i]);
+ 		}
+ 	}
+ 	else {
+-- 
+1.7.1
+
