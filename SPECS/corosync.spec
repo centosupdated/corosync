@@ -21,7 +21,7 @@
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
 Version: 2.3.4
-Release: 7%{?gitver}%{?dist}
+Release: 7%{?gitver}%{?dist}.1
 License: BSD
 Group: System Environment/Base
 URL: http://www.corosync.org/
@@ -56,6 +56,7 @@ Patch25: bz1229194-2-votequorum-Fix-auto_tie_breaker-behaviour-in-odd-siz.patch
 Patch26: bz1226842-1-Add-note-about-rrp-active-beeing-unsupported.patch
 Patch27: bz1225441-1-Log-Add-logrotate-configuration-file.patch
 Patch28: bz682771-3-Don-t-link-with-libz-when-not-needed.patch
+Patch29: bz1283067-1-totemudp-Move-udp-bind-so-that-multicast-works-with-.patch
 
 %if 0%{?rhel}
 ExclusiveArch: i686 x86_64 s390x
@@ -133,6 +134,7 @@ BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 %patch26 -p1 -b .bz1226842-1
 %patch27 -p1 -b .bz1225441-1
 %patch28 -p1 -b .bz682771-3
+%patch29 -p1 -b .bz1283067-1
 
 %build
 %if %{with runautogen}
@@ -396,6 +398,12 @@ The Corosync Cluster Engine APIs.
 %{_mandir}/man8/quorum_overview.8*
 
 %changelog
+* Wed Nov 18 2015 Jan Friesse <jfriesse@redhat.com> 2.3.4-7.1
+- Resolves: rhbz#1283067
+
+- totemudp: Move udp bind() so that multicast works with IPv6 (rhbz#1283067)
+- merge upstream commit 165561df9ba1e0be2a11ff550b70da94990eb2f5 (rhbz#1283067)
+
 * Mon Jun 22 2015 Jan Friesse <jfriesse@redhat.com> 2.3.4-7
 - Related: rhbz#682771
 
