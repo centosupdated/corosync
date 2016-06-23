@@ -21,7 +21,7 @@
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
 Version: 2.3.4
-Release: 7%{?gitver}%{?dist}.1
+Release: 7%{?gitver}%{?dist}.3
 License: BSD
 Group: System Environment/Base
 URL: http://www.corosync.org/
@@ -57,6 +57,8 @@ Patch26: bz1226842-1-Add-note-about-rrp-active-beeing-unsupported.patch
 Patch27: bz1225441-1-Log-Add-logrotate-configuration-file.patch
 Patch28: bz682771-3-Don-t-link-with-libz-when-not-needed.patch
 Patch29: bz1283067-1-totemudp-Move-udp-bind-so-that-multicast-works-with-.patch
+Patch30: bz1333397-1-totemconfig-Explicitly-pass-IP-version.patch
+Patch31: bz1338667-1-cmapctl-Handle-corosync-errors-in-print_key-func.patch
 
 %if 0%{?rhel}
 ExclusiveArch: i686 x86_64 s390x
@@ -135,6 +137,8 @@ BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 %patch27 -p1 -b .bz1225441-1
 %patch28 -p1 -b .bz682771-3
 %patch29 -p1 -b .bz1283067-1
+%patch30 -p1 -b .bz1333397-1
+%patch31 -p1 -b .bz1338667-1
 
 %build
 %if %{with runautogen}
@@ -398,6 +402,18 @@ The Corosync Cluster Engine APIs.
 %{_mandir}/man8/quorum_overview.8*
 
 %changelog
+* Mon May 23 2016 Jan Friesse <jfriesse@redhat.com> 2.3.4-7.3
+- Resolves: rhbz#1338667
+
+- cmapctl: Handle corosync errors in print_key func (rhbz#1338667)
+- merge upstream commit 8ab7743068cc6cd5bf235d1ccae65de1d91784f0 (rhbz#1338667)
+
+* Fri May 06 2016 Jan Friesse <jfriesse@redhat.com> 2.3.4-7.2
+- Resolves: rhbz#1333397
+
+- totemconfig: Explicitly pass IP version (rhbz#1333397)
+- merge upstream commit 60565b7da7d271651c30cd7fdca6e3f3eb5327ac (rhbz#1333397)
+
 * Wed Nov 18 2015 Jan Friesse <jfriesse@redhat.com> 2.3.4-7.1
 - Resolves: rhbz#1283067
 
