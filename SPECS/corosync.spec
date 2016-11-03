@@ -14,51 +14,25 @@
 %bcond_with upstart
 %bcond_without xmlconf
 %bcond_without runautogen
+%bcond_without qdevices
+%bcond_without qnetd
 
 %global gitver %{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}
 %global gittarver %{?numcomm:.%{numcomm}}%{?alphatag:-%{alphatag}}%{?dirty:-%{dirty}}
 
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
-Version: 2.3.4
-Release: 7%{?gitver}%{?dist}.3
+Version: 2.4.0
+Release: 4%{?gitver}%{?dist}
 License: BSD
 Group: System Environment/Base
-URL: http://www.corosync.org/
-Source0: http://corosync.org/download/%{name}-%{version}%{?gittarver}.tar.gz
+URL: http://corosync.github.io/corosync/
+Source0: http://build.clusterlabs.org/corosync/releases/%{name}-%{version}%{?gittarver}.tar.gz
 
-Patch0: bz1136429-1-crypto-fix-crypto-block-rounding-padding-calculation.patch
-Patch1: bz1136429-2-Adjust-MTU-for-IPv6-correctly.patch
-Patch2: bz1149916-1-init-Don-t-wait-for-ipc-if-corosync-doesn-t-start.patch
-Patch3: bz1078361-1-manpage-Fix-English.patch
-Patch4: bz1078361-2-Store-configuration-values-used-by-totem-to-cmap.patch
-Patch5: bz1078361-3-man-page-Improve-description-of-token-timeout.patch
-Patch6: bz1184154-1-Handle-adding-and-removing-UDPU-members-atomically.patch
-Patch7: bz1197091-1-Votequorum-Fix-auto_tie_breaker-default.patch
-Patch8: bz1197671-1-Don-t-allow-both-two_node-and-auto_tie_breaker-in-co.patch
-Patch9: bz773464-1-config-Make-sure-user-doesn-t-mix-IPv6-and-IPv4.patch
-Patch10: bz773464-2-config-Process-broadcast-option-consistently.patch
-Patch11: bz773464-3-config-Ensure-mcast-address-port-differs-for-rrp.patch
-Patch12: bz1234261-1-Reset-timer_problem_decrementer-on-fault.patch
-Patch13: bz773464-4-automake-Check-minimum-automake-version.patch
-Patch14: bz1170347-1-Set-RR-priority-by-default.patch
-Patch15: bz773464-5-Log-auto-recovery-of-ring-only-once.patch
-Patch16: bz1234261-2-totem-Ignore-duplicated-commit-tokens-in-recovery.patch
-Patch17: bz1234266-1-corosync_ring_id_store-Use-safer-permissions.patch
-Patch18: bz773464-6-totemsrp-Format-member-list-log-as-unsigned-int.patch
-Patch19: bz682771-1-cpg-Add-support-for-messages-larger-than-1Mb.patch
-Patch20: bz682771-2-Really-add-cpghum.patch
-Patch21: bz1229194-1-quorum-don-t-allow-quorum_trackstart-to-be-called-tw.patch
-Patch22: bz773464-7-totemconfig-Check-for-duplicate-nodeids.patch
-Patch23: bz773464-8-totem-Log-a-message-if-JOIN-or-LEAVE-message-is-igno.patch
-Patch24: bz773464-9-totemsrp-Improve-logging-of-left-down-nodes.patch
-Patch25: bz1229194-2-votequorum-Fix-auto_tie_breaker-behaviour-in-odd-siz.patch
-Patch26: bz1226842-1-Add-note-about-rrp-active-beeing-unsupported.patch
-Patch27: bz1225441-1-Log-Add-logrotate-configuration-file.patch
-Patch28: bz682771-3-Don-t-link-with-libz-when-not-needed.patch
-Patch29: bz1283067-1-totemudp-Move-udp-bind-so-that-multicast-works-with-.patch
-Patch30: bz1333397-1-totemconfig-Explicitly-pass-IP-version.patch
-Patch31: bz1338667-1-cmapctl-Handle-corosync-errors-in-print_key-func.patch
+Patch0: bz1363654-1-Config-Flag-config-uidgid-entries.patch
+Patch1: bz1367813-1-Man-Fix-corosync-qdevice-net-certutil-link.patch
+Patch2: bz1367813-2-man-mention-qdevice-incompatibilites-in-votequorum.5.patch
+Patch3: bz1367813-3-Qnetd-LMS-Fix-two-partition-use-case.patch
 
 %if 0%{?rhel}
 ExclusiveArch: i686 x86_64 s390x
@@ -102,43 +76,21 @@ Requires(postun): systemd
 %if %{with xmlconf}
 Requires: libxslt
 %endif
+%if %{with qdevices} || %{with qnetd}
+Requires: nss-tools
+%endif
+%if %{with qnetd}
+BuildRequires: sed
+%endif
 
 BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 
 %prep
 %setup -q -n %{name}-%{version}%{?gittarver}
-%patch0 -p1 -b .bz1136429-1
-%patch1 -p1 -b .bz1136429-2
-%patch2 -p1 -b .bz1149916-1
-%patch3 -p1 -b .bz1078361-1
-%patch4 -p1 -b .bz1078361-2
-%patch5 -p1 -b .bz1078361-3
-%patch6 -p1 -b .bz1184154-1
-%patch7 -p1 -b .bz1197091-1
-%patch8 -p1 -b .bz1197671-1
-%patch9 -p1 -b .bz773464-1
-%patch10 -p1 -b .bz773464-2
-%patch11 -p1 -b .bz773464-3
-%patch12 -p1 -b .bz1234261-1
-%patch13 -p1 -b .bz773464-4
-%patch14 -p1 -b .bz1170347-1
-%patch15 -p1 -b .bz773464-5
-%patch16 -p1 -b .bz1234261-2
-%patch17 -p1 -b .bz1234266-1
-%patch18 -p1 -b .bz773464-6
-%patch19 -p1 -b .bz682771-1
-%patch20 -p1 -b .bz682771-2
-%patch21 -p1 -b .bz1229194-1
-%patch22 -p1 -b .bz773464-7
-%patch23 -p1 -b .bz773464-8
-%patch24 -p1 -b .bz773464-9
-%patch25 -p1 -b .bz1229194-2
-%patch26 -p1 -b .bz1226842-1
-%patch27 -p1 -b .bz1225441-1
-%patch28 -p1 -b .bz682771-3
-%patch29 -p1 -b .bz1283067-1
-%patch30 -p1 -b .bz1333397-1
-%patch31 -p1 -b .bz1338667-1
+%patch0 -p1 -b .bz1363654-1
+%patch1 -p1 -b .bz1367813-1
+%patch2 -p1 -b .bz1367813-2
+%patch3 -p1 -b .bz1367813-3
 
 %build
 %if %{with runautogen}
@@ -179,9 +131,16 @@ export rdmacm_LIBS=-lrdmacm \
 %if %{with xmlconf}
 	--enable-xmlconf \
 %endif
+%if %{with qdevices}
+	--enable-qdevices \
+%endif
+%if %{with qnetd}
+	--enable-qnetd \
+%endif
 	--with-initddir=%{_initrddir} \
 	--with-systemddir=%{_unitdir} \
-	--with-upstartdir=%{_sysconfdir}/init
+	--with-upstartdir=%{_sysconfdir}/init \
+	--with-tmpfilesdir=%{_tmpfilesdir}
 
 make %{_smp_mflags}
 
@@ -208,6 +167,27 @@ install -m 644 tools/corosync-notifyd.sysconfig.example \
 # /etc/sysconfig/corosync
 install -m 644 init/corosync.sysconfig.example \
    %{buildroot}%{_sysconfdir}/sysconfig/corosync
+
+%if %{with qdevices}
+# /etc/sysconfig/corosync-qdevice
+install -m 644 init/corosync-qdevice.sysconfig.example \
+   %{buildroot}%{_sysconfdir}/sysconfig/corosync-qdevice
+%endif
+
+%if %{with qnetd}
+# /etc/sysconfig/corosync-qnetd
+install -m 644 init/corosync-qnetd.sysconfig.example \
+   %{buildroot}%{_sysconfdir}/sysconfig/corosync-qnetd
+%if %{with systemd}
+sed -i -e 's/^#User=/User=/' \
+   %{buildroot}%{_unitdir}/corosync-qnetd.service
+sed -i -e 's/root/coroqnetd/g' \
+   %{buildroot}%{_tmpfilesdir}/corosync-qnetd.conf
+%else
+sed -i -e 's/^COROSYNC_QNETD_RUNAS=""$/COROSYNC_QNETD_RUNAS="coroqnetd"/' \
+   %{buildroot}%{_sysconfdir}/sysconfig/corosync-qnetd
+%endif
+%endif
 
 %clean
 rm -rf %{buildroot}
@@ -401,24 +381,180 @@ The Corosync Cluster Engine APIs.
 %{_mandir}/man8/cmap_overview.8*
 %{_mandir}/man8/quorum_overview.8*
 
+# optional qdevices
+#
+%if %{with qdevices}
+
+%package -n corosync-qdevice
+Summary: The Corosync Cluster Engine Qdevice
+Group: System Environment/Base
+Requires: %{name} = %{version}-%{release}
+Requires: corosynclib = %{version}-%{release}
+Requires: nss-tools
+
+%if %{with systemd}
+Requires(post): systemd
+Requires(preun): systemd
+Requires(postun): systemd
+%endif
+
+%description -n corosync-qdevice
+This package contains the Corosync Cluster Engine Qdevice, script for creating
+NSS certificates and an init script.
+
+%post -n corosync-qdevice
+%if %{with systemd} && 0%{?systemd_post:1}
+%systemd_post corosync-qdevice.service
+%else
+if [ $1 -eq 1 ]; then
+	/sbin/chkconfig --add corosync-qdevice || :
+fi
+%endif
+
+%preun -n corosync-qdevice
+%if %{with systemd} && 0%{?systemd_preun:1}
+%systemd_preun corosync-qdevice.service
+%else
+if [ $1 -eq 0 ]; then
+	/sbin/service corosync-qdevice stop &>/dev/null || :
+	/sbin/chkconfig --del corosync-qdevice || :
+fi
+%endif
+
+%postun -n corosync-qdevice
+%if %{with systemd} && 0%{?systemd_postun:1}
+%systemd_postun
+%endif
+
+%files -n corosync-qdevice
+%defattr(-,root,root,-)
+%dir %{_sysconfdir}/corosync/qdevice
+%dir %config(noreplace) %{_sysconfdir}/corosync/qdevice/net
+%dir %{_localstatedir}/run/corosync-qdevice
+%{_sbindir}/corosync-qdevice
+%{_sbindir}/corosync-qdevice-net-certutil
+%{_sbindir}/corosync-qdevice-tool
+%config(noreplace) %{_sysconfdir}/sysconfig/corosync-qdevice
+%if %{with systemd}
+%{_unitdir}/corosync-qdevice.service
+%dir %{_datadir}/corosync
+%{_datadir}/corosync/corosync-qdevice
+%else
+%{_initrddir}/corosync-qdevice
+%endif
+%{_mandir}/man8/corosync-qdevice-tool.8*
+%{_mandir}/man8/corosync-qdevice-net-certutil.8*
+%{_mandir}/man8/corosync-qdevice.8*
+%endif
+
+# optional qnetd
+#
+%if %{with qnetd}
+
+%package -n corosync-qnetd
+Summary: The Corosync Cluster Engine Qdevice Network Daemon
+Group: System Environment/Base
+Requires: nss-tools
+Requires(pre): shadow-utils
+
+%if %{with systemd}
+Requires(post): systemd
+Requires(preun): systemd
+Requires(postun): systemd
+%endif
+
+%description -n corosync-qnetd
+This package contains the Corosync Cluster Engine Qdevice Network Daemon, script for creating
+NSS certificates and an init script.
+
+%pre -n corosync-qnetd
+getent group coroqnetd >/dev/null || groupadd -r coroqnetd
+getent passwd coroqnetd >/dev/null || \
+    useradd -r -g coroqnetd -d / -s /sbin/nologin -c "User for corosync-qnetd" coroqnetd
+exit 0
+
+%post -n corosync-qnetd
+%if %{with systemd} && 0%{?systemd_post:1}
+%systemd_post corosync-qnetd.service
+%else
+if [ $1 -eq 1 ]; then
+	/sbin/chkconfig --add corosync-qnetd || :
+fi
+%endif
+
+%preun -n corosync-qnetd
+%if %{with systemd} && 0%{?systemd_preun:1}
+%systemd_preun corosync-qnetd.service
+%else
+if [ $1 -eq 0 ]; then
+	/sbin/service corosync-qnetd stop &>/dev/null || :
+	/sbin/chkconfig --del corosync-qnetd || :
+fi
+%endif
+
+%postun -n corosync-qnetd
+%if %{with systemd} && 0%{?systemd_postun:1}
+%systemd_postun
+%endif
+
+%files -n corosync-qnetd
+%defattr(-,root,root,-)
+%dir %config(noreplace) %attr(770, coroqnetd, coroqnetd) %{_sysconfdir}/corosync/qnetd
+%dir %attr(770, coroqnetd, coroqnetd) %{_localstatedir}/run/corosync-qnetd
+%{_bindir}/corosync-qnetd
+%{_bindir}/corosync-qnetd-certutil
+%{_bindir}/corosync-qnetd-tool
+%config(noreplace) %{_sysconfdir}/sysconfig/corosync-qnetd
+%if %{with systemd}
+%{_unitdir}/corosync-qnetd.service
+%dir %{_datadir}/corosync
+%{_datadir}/corosync/corosync-qnetd
+%{_tmpfilesdir}/corosync-qnetd.conf
+%else
+%{_initrddir}/corosync-qnetd
+%endif
+%{_mandir}/man8/corosync-qnetd-tool.8*
+%{_mandir}/man8/corosync-qnetd-certutil.8*
+%{_mandir}/man8/corosync-qnetd.8*
+%endif
+
 %changelog
-* Mon May 23 2016 Jan Friesse <jfriesse@redhat.com> 2.3.4-7.3
-- Resolves: rhbz#1338667
+* Wed Aug 31 2016 Jan Friesse <jfriesse@redhat.com> 2.4.0-4
+- Resolves: rhbz#1367813
 
-- cmapctl: Handle corosync errors in print_key func (rhbz#1338667)
-- merge upstream commit 8ab7743068cc6cd5bf235d1ccae65de1d91784f0 (rhbz#1338667)
+- Man: Fix corosync-qdevice-net-certutil link (rhbz#1367813)
+- merge upstream commit 49a9f722bba13e4b2762151b7b96b1d4196fd5e0 (rhbz#1367813)
+- man: mention qdevice incompatibilites in votequorum.5 (rhbz#1367813)
+- merge upstream commit 0da1b7446239424b76b1d5eb7c3640afce9b054e (rhbz#1367813)
+- Qnetd LMS: Fix two partition use case (rhbz#1367813)
+- merge upstream commit b0c850f308d44ddcdf1a1f881c1e1142ad489385 (rhbz#1367813)
 
-* Fri May 06 2016 Jan Friesse <jfriesse@redhat.com> 2.3.4-7.2
-- Resolves: rhbz#1333397
+* Thu Aug 04 2016 Jan Friesse <jfriesse@redhat.com> 2.4.0-3
+- Related: rhbz#1363654
 
-- totemconfig: Explicitly pass IP version (rhbz#1333397)
-- merge upstream commit 60565b7da7d271651c30cd7fdca6e3f3eb5327ac (rhbz#1333397)
+- Enhance spec so corosync-qdevice subpackage depends on same version of
+  the corosync and corosynclib packages.
 
-* Wed Nov 18 2015 Jan Friesse <jfriesse@redhat.com> 2.3.4-7.1
-- Resolves: rhbz#1283067
+* Thu Aug 04 2016 Jan Friesse <jfriesse@redhat.com> 2.4.0-2
+- Resolves: rhbz#1363654
 
-- totemudp: Move udp bind() so that multicast works with IPv6 (rhbz#1283067)
-- merge upstream commit 165561df9ba1e0be2a11ff550b70da94990eb2f5 (rhbz#1283067)
+- Config: Flag config uidgid entries (rhbz#1363654)
+- merge upstream commit f837f95dfe96d60f2367e900efd4def7a07b2a89 (rhbz#1363654)
+
+* Thu Jun 30 2016 Jan Friesse <jfriesse@redhat.com> 2.4.0-1
+- Resolves: rhbz#614122
+- Resolves: rhbz#1185000
+- Resolves: rhbz#1306680
+
+* Thu Jun 16 2016 Jan Friesse <jfriesse@redhat.com> 2.3.6-1
+- Related: rhbz#1306680
+- Resolves: rhbz#1289169
+- Resolves: rhbz#1306349
+- Resolves: rhbz#1282372
+- Resolves: rhbz#1317573
+- Resolves: rhbz#1336462
+
+- Rebase to Corosync 2.3.6
 
 * Mon Jun 22 2015 Jan Friesse <jfriesse@redhat.com> 2.3.4-7
 - Related: rhbz#682771
