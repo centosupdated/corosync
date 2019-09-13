@@ -51,7 +51,7 @@ Patch5: bz1634710-1-totemcrypto-Fix-importing-of-the-private-key.patch
 Patch6: bz1376819-3-qnetd-Check-existence-of-NSS-DB-dir-before-fork.patch
 
 %if 0%{?rhel}
-ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
+ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
 %endif
 
 # Runtime bits
