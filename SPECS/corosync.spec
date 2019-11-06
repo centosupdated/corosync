@@ -7,20 +7,33 @@
 %bcond_without dbus
 %bcond_without systemd
 %bcond_without xmlconf
+%bcond_without nozzle
+%bcond_without vqsim
 %bcond_without runautogen
+%bcond_without userflags
+%bcond_without spausedd
 
 %global gitver %{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}
 %global gittarver %{?numcomm:.%{numcomm}}%{?alphatag:-%{alphatag}}%{?dirty:-%{dirty}}
 
+%if %{with spausedd}
+%global spausedd_version 20190320
+%endif
+
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
-Version: 3.0.0
-Release: 2%{?gitver}%{?dist}
+Version: 3.0.2
+Release: 3%{?gitver}%{?dist}
 License: BSD
 URL: http://corosync.github.io/corosync/
 Source0: http://build.clusterlabs.org/corosync/releases/%{name}-%{version}%{?gittarver}.tar.gz
-
-Patch0: bz1665211-1-totemip-Use-AF_UNSPEC-for-ipv4-6-and-ipv6-4.patch
+%if %{with spausedd}
+Source1: https://github.com/jfriesse/spausedd/releases/download/%{spausedd_version}/spausedd-%{spausedd_version}.tar.gz
+# VMGuestLib exists only for x86_64 architecture
+%ifarch x86_64
+%global use_vmguestlib 1
+%endif
+%endif
 
 # Runtime bits
 # The automatic dependency overridden in favor of explicit version lock
@@ -47,6 +60,9 @@ BuildRequires: net-snmp-devel
 %if %{with dbus}
 BuildRequires: dbus-devel
 %endif
+%if %{with nozzle}
+BuildRequires: libnozzle1-devel
+%endif
 %if %{with systemd}
 %{?systemd_requires}
 BuildRequires: systemd
@@ -58,10 +74,19 @@ Requires(preun): /sbin/chkconfig
 %if %{with xmlconf}
 Requires: libxslt
 %endif
+%if %{with vqsim}
+BuildRequires: readline-devel
+%endif
+%if %{defined use_vmguestlib}
+BuildRequires: pkgconfig(vmguestlib)
+%endif
 
 %prep
+%if %{with spausedd}
+%setup -q -a 1 -n %{name}-%{version}%{?gittarver}
+%else
 %setup -q -n %{name}-%{version}%{?gittarver}
-%patch0 -p1 -b .bz1665211-1
+%endif
 
 %build
 %if %{with runautogen}
@@ -87,11 +112,32 @@ Requires: libxslt
 %if %{with xmlconf}
 	--enable-xmlconf \
 %endif
+%if %{with nozzle}
+	--enable-nozzle \
+%endif
+%if %{with vqsim}
+	--enable-vqsim \
+%endif
+%if %{with userflags}
+	--enable-user-flags \
+%endif
 	--with-initddir=%{_initrddir} \
 	--with-systemddir=%{_unitdir} \
 	--docdir=%{_docdir}
 
 make %{_smp_mflags}
+
+%if %{with spausedd}
+cd spausedd-%{spausedd_version}
+CFLAGS="${CFLAGS:-%{optflags}}" ; export CFLAGS
+make \
+%if %{defined use_vmguestlib}
+    WITH_VMGUESTLIB=1 \
+%else
+    WITH_VMGUESTLIB=0 \
+%endif
+    %{?_smp_mflags}
+%endif
 
 %install
 make install DESTDIR=%{buildroot}
@@ -114,6 +160,21 @@ install -m 644 tools/corosync-notifyd.sysconfig.example \
 # /etc/sysconfig/corosync
 install -m 644 init/corosync.sysconfig.example \
    %{buildroot}%{_sysconfdir}/sysconfig/corosync
+
+%if %{with spausedd}
+cd spausedd-%{spausedd_version}
+make DESTDIR="%{buildroot}" PREFIX="%{_prefix}" install
+
+%if %{with systemd}
+mkdir -p %{buildroot}/%{_unitdir}
+install -m 644 -p init/spausedd.service %{buildroot}/%{_unitdir}
+%else
+mkdir -p %{buildroot}/%{_initrddir}
+install -m 755 -p init/spausedd %{buildroot}/%{_initrddir}
+%endif
+
+cd ..
+%endif
 
 %description
 This package contains the Corosync Cluster Engine Executive, several default
@@ -252,7 +313,106 @@ The Corosync Cluster Engine APIs.
 %{_mandir}/man3/sam_*3*
 %{_mandir}/man3/cmap_*3*
 
+%if %{with vqsim}
+%package -n corosync-vqsim
+Summary: The Corosync Cluster Engine - Votequorum Simulator
+Requires: corosynclib%{?_isa} = %{version}-%{release}
+Requires: pkgconfig
+
+%description -n corosync-vqsim
+A command-line simulator for the corosync votequorum subsystem.
+It uses the same code as the corosync quorum system but forks
+them into subprocesses to simulate nodes.
+Nodes can be added and removed as well as partitioned (to simulate
+network splits)
+
+%files -n corosync-vqsim
+%doc LICENSE
+%{_bindir}/corosync-vqsim
+%{_mandir}/man8/corosync-vqsim.8*
+%endif
+
+# optional spausedd
+%if %{with spausedd}
+
+%package -n spausedd
+Summary: Utility to detect and log scheduler pause
+URL: https://github.com/jfriesse/spausedd
+
+%if %{with systemd}
+%{?systemd_requires}
+%else
+Requires(post): /sbin/chkconfig
+Requires(preun): /sbin/chkconfig
+%endif
+
+%description -n spausedd
+Utility to detect and log scheduler pause
+
+%files -n spausedd
+%doc spausedd-%{spausedd_version}/AUTHORS spausedd-%{spausedd_version}/COPYING
+%{_bindir}/spausedd
+%{_mandir}/man8/spausedd*
+%if %{with systemd}
+%{_unitdir}/spausedd.service
+%else
+%{_initrddir}/spausedd
+%endif
+
+%post -n spausedd
+%if %{with systemd} && 0%{?systemd_post:1}
+%systemd_post spausedd.service
+%else
+if [ $1 -eq 1 ]; then
+    /sbin/chkconfig --add spausedd || :
+fi
+%endif
+
+%preun -n spausedd
+%if %{with systemd} && 0%{?systemd_preun:1}
+%systemd_preun spausedd.service
+%else
+if [ $1 -eq 0 ]; then
+    /sbin/service spausedd stop &>/dev/null || :
+    /sbin/chkconfig --del spausedd || :
+fi
+%endif
+
+%postun -n spausedd
+%if %{with systemd} && 0%{?systemd_postun:1}
+    %systemd_postun spausedd.service
+%endif
+
+%endif
+
 %changelog
+* Tue Aug 06 2019 Jan Friesse <jfriesse@redhat.com> - 3.0.2-3
+- Resolves: rhbz#1738218
+
+- Do not set exec permission for service file
+- Fix CFLAGS definition
+
+* Thu Jun 13 2019 Jan Friesse <jfriesse@redhat.com> 3.0.2-2
+- Related: rhbz#1679656
+
+- Improve spausedd test
+
+* Wed Jun 12 2019 Jan Friesse <jfriesse@redhat.com> 3.0.2-1
+- Resolves: rhbz#1705591
+- Resolves: rhbz#1688889
+
+* Mon May 13 2019 Jan Friesse <jfriesse@redhat.com> 3.0.0-4
+- Related: rhbz#1679656
+
+- Really add gating
+
+* Mon May 13 2019 Jan Friesse <jfriesse@redhat.com> 3.0.0-3
+- Resolves: rhbz#1691401
+- Related: rhbz#1679656
+
+- Add spausedd subpackage
+- Add gating tests
+
 * Fri Jan 11 2019 Jan Friesse <jfriesse@redhat.com> 3.0.0-2
 - Resolves: rhbz#1665211
 
@@ -269,7 +429,7 @@ The Corosync Cluster Engine APIs.
 
 - man: Add some information about address resolution (rhbz#1654630)
 - merge upstream commit 8d50bd946dd7e01da75f06da3f885e7dc82f4f12 (rhbz#1654630)
-- config: Look up hostnames in a defined order (rhbz#1654630)
+- config: Look up hostnames in a defined order (rhbz#1654630)
 - merge upstream commit 3d7f136f86a56dd9d9caa9060f7a01e8b681eb7f (rhbz#1654630)
 
 * Fri Dec  7 2018 Jan Friesse <jfriesse@redhat.com> - 2.99.5-1
