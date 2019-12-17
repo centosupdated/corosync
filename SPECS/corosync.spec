@@ -23,10 +23,12 @@
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
 Version: 3.0.2
-Release: 3%{?gitver}%{?dist}
+Release: 3%{?gitver}%{?dist}.1
 License: BSD
 URL: http://corosync.github.io/corosync/
 Source0: http://build.clusterlabs.org/corosync/releases/%{name}-%{version}%{?gittarver}.tar.gz
+
+Patch0: bz1765619-1-totemsrp-Reduce-MTU-to-left-room-second-mcast.patch
 %if %{with spausedd}
 Source1: https://github.com/jfriesse/spausedd/releases/download/%{spausedd_version}/spausedd-%{spausedd_version}.tar.gz
 # VMGuestLib exists only for x86_64 architecture
@@ -87,6 +89,8 @@ BuildRequires: pkgconfig(vmguestlib)
 %else
 %setup -q -n %{name}-%{version}%{?gittarver}
 %endif
+
+%patch0 -p1 -b .bz1765619-1
 
 %build
 %if %{with runautogen}
@@ -386,6 +390,12 @@ fi
 %endif
 
 %changelog
+* Wed Oct 30 2019 Jan Friesse <jfriesse@redhat.com> 3.0.2-3.1
+- Resolves: rhbz#1765619
+
+- totemsrp: Reduce MTU to left room second mcast (rhbz#1765619)
+- merge upstream commit ee8b8993d98b3f6af9c058194228fc534fcd0796 (rhbz#1765619)
+
 * Tue Aug 06 2019 Jan Friesse <jfriesse@redhat.com> - 3.0.2-3
 - Resolves: rhbz#1738218
 
