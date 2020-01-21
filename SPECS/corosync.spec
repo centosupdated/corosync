@@ -17,16 +17,17 @@
 %global gittarver %{?numcomm:.%{numcomm}}%{?alphatag:-%{alphatag}}%{?dirty:-%{dirty}}
 
 %if %{with spausedd}
-%global spausedd_version 20190320
+%global spausedd_version 20190807
 %endif
 
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
-Version: 3.0.2
+Version: 3.0.3
 Release: 2%{?gitver}%{?dist}
 License: BSD
 URL: http://corosync.github.io/corosync/
 Source0: http://build.clusterlabs.org/corosync/releases/%{name}-%{version}%{?gittarver}.tar.gz
+
 %if %{with spausedd}
 Source1: https://github.com/jfriesse/spausedd/releases/download/%{spausedd_version}/spausedd-%{spausedd_version}.tar.gz
 # VMGuestLib exists only for x86_64 architecture
@@ -129,13 +130,14 @@ make %{_smp_mflags}
 
 %if %{with spausedd}
 cd spausedd-%{spausedd_version}
+CFLAGS="${CFLAGS:-%{optflags}}" ; export CFLAGS
 make \
 %if %{defined use_vmguestlib}
     WITH_VMGUESTLIB=1 \
 %else
     WITH_VMGUESTLIB=0 \
 %endif
-    %{?_smp_mflags} CFLAGS="%{optflags}"
+    %{?_smp_mflags}
 %endif
 
 %install
@@ -166,7 +168,7 @@ make DESTDIR="%{buildroot}" PREFIX="%{_prefix}" install
 
 %if %{with systemd}
 mkdir -p %{buildroot}/%{_unitdir}
-install -m 755 -p init/spausedd.service %{buildroot}/%{_unitdir}
+install -m 644 -p init/spausedd.service %{buildroot}/%{_unitdir}
 %else
 mkdir -p %{buildroot}/%{_initrddir}
 install -m 755 -p init/spausedd %{buildroot}/%{_initrddir}
@@ -385,6 +387,37 @@ fi
 %endif
 
 %changelog
+* Mon Nov 25 2019 Jan Friesse <jfriesse@redhat.com> - 3.0.3-2
+- Related: rhbz#1745623
+
+- New upstream release of spausedd
+
+* Mon Nov 25 2019 Jan Friesse <jfriesse@redhat.com> - 3.0.3-1
+- Resolves: rhbz#1745623
+
+- New upstream release
+
+* Wed Oct 30 2019 Jan Friesse <jfriesse@redhat.com> 3.0.2-4
+- Resolves: rhbz#1745624
+- Resolves: rhbz#1745642
+- Resolves: rhbz#1749263
+- Resolves: rhbz#1765025
+
+- totem: fix check if all nodes have same number of links (rhbz#1749263)
+- merge upstream commit 816324c94cfb917b11f43954b8757424db28b390 (rhbz#1749263)
+- totem: Increase ring_id seq after load (rhbz#1745624)
+- merge upstream commit 3675daceeeeb72af043f5c051daed463fdd2d2a1 (rhbz#1745624)
+- man: Fix link_mode priority description (rhbz#1745642)
+- merge upstream commit 0a323ff2ed0f2aff9cb691072906e69cb96ed662 (rhbz#1745642)
+- totemsrp: Reduce MTU to left room second mcast (rhbz#1765025)
+- merge upstream commit ee8b8993d98b3f6af9c058194228fc534fcd0796 (rhbz#1765025)
+
+* Tue Aug 06 2019 Jan Friesse <jfriesse@redhat.com> - 3.0.2-3
+- Resolves: rhbz#1738218
+
+- Do not set exec permission for service file
+- Fix CFLAGS definition
+
 * Thu Jun 13 2019 Jan Friesse <jfriesse@redhat.com> 3.0.2-2
 - Related: rhbz#1679656
 
