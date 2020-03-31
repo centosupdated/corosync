@@ -23,13 +23,13 @@
 %global gittarver %{?numcomm:.%{numcomm}}%{?alphatag:-%{alphatag}}%{?dirty:-%{dirty}}
 
 %if %{with spausedd}
-%global spausedd_version 20190320
+%global spausedd_version 20190807
 %endif
 
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
-Version: 2.4.3
-Release: 6%{?gitver}%{?dist}.1
+Version: 2.4.5
+Release: 4%{?gitver}%{?dist}
 License: BSD
 Group: System Environment/Base
 URL: http://corosync.github.io/corosync/
@@ -42,20 +42,15 @@ Source1: https://github.com/jfriesse/spausedd/releases/download/%{spausedd_versi
 %endif
 %endif
 
-Patch0: bz1536219-1-logging-Make-blackbox-configurable.patch
-Patch1: bz1536219-2-logging-Close-before-and-open-blackbox-after-fork.patch
-Patch2: bz1560468-1-totemcrypto-Check-length-of-the-packet.patch
-Patch3: bz1376819-1-configure-add-with-initconfigdir-option.patch
-Patch4: bz1376819-2-Use-RuntimeDirectory-instead-of-tmpfiles.d.patch
-Patch5: bz1634710-1-totemcrypto-Fix-importing-of-the-private-key.patch
-Patch6: bz1376819-3-qnetd-Check-existence-of-NSS-DB-dir-before-fork.patch
+Patch0: bz1656492-1-totem-Increase-ring_id-seq-after-load.patch
 
 %if 0%{?rhel}
-ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
+ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %endif
 
 # Runtime bits
-Requires: corosynclib = %{version}-%{release}
+# The automatic dependency overridden in favor of explicit version lock
+Requires: corosynclib%{?_isa} = %{version}-%{release}
 Requires(pre): /usr/sbin/useradd
 Requires(post): /sbin/chkconfig
 Requires(preun): /sbin/chkconfig
@@ -64,6 +59,7 @@ Obsoletes: cman, clusterlib, clusterlib-devel
 
 # Build bits
 
+BuildRequires: gcc
 BuildRequires: groff
 BuildRequires: libqb-devel >= 0.14.2
 BuildRequires: nss-devel
@@ -114,13 +110,7 @@ BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 %setup -q -n %{name}-%{version}%{?gittarver}
 %endif
 
-%patch0 -p1 -b .bz1536219-1
-%patch1 -p1 -b .bz1536219-2
-%patch2 -p1 -b .bz1560468-1
-%patch3 -p1 -b .bz1376819-1
-%patch4 -p1 -b .bz1376819-2
-%patch5 -p1 -b .bz1634710-1
-%patch6 -p1 -b .bz1376819-3
+%patch0 -p1 -b .bz1656492-1
 
 %build
 %if %{with runautogen}
@@ -392,7 +382,7 @@ This package contains corosync libraries.
 %package -n corosynclib-devel
 Summary: The Corosync Cluster Engine Development Kit
 Group: Development/Libraries
-Requires: corosynclib = %{version}-%{release}
+Requires: corosynclib%{?_isa} = %{version}-%{release}
 Requires: pkgconfig
 Provides: corosync-devel = %{version}
 Obsoletes: corosync-devel < 0.92-7
@@ -446,7 +436,8 @@ The Corosync Cluster Engine APIs.
 Summary: The Corosync Cluster Engine Qdevice
 Group: System Environment/Base
 Requires: %{name} = %{version}-%{release}
-Requires: corosynclib = %{version}-%{release}
+# The automatic dependency overridden in favor of explicit version lock
+Requires: corosynclib%{?_isa} = %{version}-%{release}
 Requires: nss-tools
 
 %if %{with systemd}
@@ -628,11 +619,30 @@ fi
 %endif
 
 %changelog
-* Fri Aug 16 2019 Jan Friesse <jfriesse@redhat.com> 2.4.3-6.1
-- Resolves: rhbz#1740181
+* Wed Aug 07 2019 Jan Friesse <jfriesse@redhat.com> - 2.4.5-4
+- Related: rhbz#1737884
+
+- Enhance spausedd makefile
+
+* Tue Aug 06 2019 Jan Friesse <jfriesse@redhat.com> - 2.4.5-3
+- Resolves: rhbz#1737884
+- Resolves: rhbz#1737887
 
 - Do not set exec permission for service file
 - Fix CFLAGS definition
+
+* Tue Jul 30 2019 Jan Friesse <jfriesse@redhat.com> 2.4.5-2
+- Resolves: rhbz#1656492
+
+- totem: Increase ring_id seq after load (rhbz#1656492)
+- merge upstream commit 1061804d09565363aba73e369faf310a7d2c4d86 (rhbz#1656492)
+
+* Tue Jul 30 2019 Jan Friesse <jfriesse@redhat.com> 2.4.5-1
+- Resolves: rhbz#1732039
+- Resolves: rhbz#1153818
+- Resolves: rhbz#1647120
+
+- Rebase to Corosync 2.4.5
 
 * Thu Mar 21 2019 Jan Friesse <jfriesse@redhat.com> 2.4.3-6
 - Resolves: rhbz#1542703
