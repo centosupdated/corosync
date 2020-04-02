@@ -45,7 +45,7 @@ Source1: https://github.com/jfriesse/spausedd/releases/download/%{spausedd_versi
 Patch0: bz1656492-1-totem-Increase-ring_id-seq-after-load.patch
 
 %if 0%{?rhel}
-ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
+ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
 %endif
 
 # Runtime bits
