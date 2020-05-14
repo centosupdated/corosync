@@ -23,7 +23,7 @@
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
 Version: 3.0.3
-Release: 2%{?gitver}%{?dist}
+Release: 3%{?gitver}%{?dist}
 License: BSD
 URL: http://corosync.github.io/corosync/
 Source0: http://build.clusterlabs.org/corosync/releases/%{name}-%{version}%{?gittarver}.tar.gz
@@ -387,6 +387,11 @@ fi
 %endif
 
 %changelog
+* Tue Apr 28 2020 Jan Friesse <jfriesse@redhat.com> - 3.0.3-3
+- Resolves: rhbz#1828295
+
+- Add explicit spausedd dependency for revdeps CI test
+
 * Mon Nov 25 2019 Jan Friesse <jfriesse@redhat.com> - 3.0.3-2
 - Related: rhbz#1745623
 
