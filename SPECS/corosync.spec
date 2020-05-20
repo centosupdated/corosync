@@ -29,7 +29,7 @@
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
 Version: 2.4.5
-Release: 4%{?gitver}%{?dist}
+Release: 5%{?gitver}%{?dist}
 License: BSD
 Group: System Environment/Base
 URL: http://corosync.github.io/corosync/
@@ -43,6 +43,9 @@ Source1: https://github.com/jfriesse/spausedd/releases/download/%{spausedd_versi
 %endif
 
 Patch0: bz1656492-1-totem-Increase-ring_id-seq-after-load.patch
+Patch1: bz1780134-1-votequorum-Ignore-the-icmap_get_-return-value.patch
+Patch2: bz1780134-2-votequorum-Reflect-runtime-change-of-2Node-to-WFA.patch
+Patch3: bz1679792-1-votequorum-set-wfa-status-only-on-startup.patch
 
 %if 0%{?rhel}
 ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
@@ -111,6 +114,9 @@ BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 %endif
 
 %patch0 -p1 -b .bz1656492-1
+%patch1 -p1 -b .bz1780134-1
+%patch2 -p1 -b .bz1780134-2
+%patch3 -p1 -b .bz1679792-1
 
 %build
 %if %{with runautogen}
@@ -619,6 +625,17 @@ fi
 %endif
 
 %changelog
+* Tue Mar 24 2020 Jan Friesse <jfriesse@redhat.com> 2.4.5-5
+- Resolves: rhbz#1679792
+- Resolves: rhbz#1780134
+
+- votequorum: Ignore the icmap_get_* return value (rhbz#1780134)
+- merge upstream commit 8ad3c6bbb4556332c5a6b7fecdab73310c045b24 (rhbz#1780134)
+- votequorum: Reflect runtime change of 2Node to WFA (rhbz#1780134)
+- merge upstream commit bfbed8c320b0c0c5d3db48630f3de77e5fd62b75 (rhbz#1780134)
+- votequorum: set wfa status only on startup (rhbz#1679792)
+- merge upstream commit 6894792d76b1e8932bc822bb040933ae17e1a0c7 (rhbz#1679792)
+
 * Wed Aug 07 2019 Jan Friesse <jfriesse@redhat.com> - 2.4.5-4
 - Related: rhbz#1737884
 
