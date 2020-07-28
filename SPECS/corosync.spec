@@ -23,10 +23,20 @@
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
 Version: 3.0.3
-Release: 2%{?gitver}%{?dist}
+Release: 4%{?gitver}%{?dist}
 License: BSD
 URL: http://corosync.github.io/corosync/
 Source0: http://build.clusterlabs.org/corosync/releases/%{name}-%{version}%{?gittarver}.tar.gz
+
+Patch0: bz1780137-1-votequorum-Ignore-the-icmap_get_-return-value.patch
+Patch1: bz1791792-1-man-move-cmap_keys-man-page-from-section-8-to-7.patch
+Patch2: bz1780137-2-votequorum-Reflect-runtime-change-of-2Node-to-WFA.patch
+Patch3: bz1791792-2-stats-Add-stats-for-scheduler-misses.patch
+Patch4: bz1791792-3-stats-Use-nanoseconds-from-epoch-for-schedmiss.patch
+Patch5: bz1791792-4-main-Add-schedmiss-timestamp-into-message.patch
+Patch6: bz1809864-1-votequorum-Change-check-of-expected_votes.patch
+Patch7: bz1809864-2-quorumtool-exit-on-invalid-expected-votes.patch
+Patch8: bz1816653-1-votequorum-set-wfa-status-only-on-startup.patch
 
 %if %{with spausedd}
 Source1: https://github.com/jfriesse/spausedd/releases/download/%{spausedd_version}/spausedd-%{spausedd_version}.tar.gz
@@ -88,6 +98,16 @@ BuildRequires: pkgconfig(vmguestlib)
 %else
 %setup -q -n %{name}-%{version}%{?gittarver}
 %endif
+
+%patch0 -p1 -b .bz1780137-1
+%patch1 -p1 -b .bz1791792-1
+%patch2 -p1 -b .bz1780137-2
+%patch3 -p1 -b .bz1791792-2
+%patch4 -p1 -b .bz1791792-3
+%patch5 -p1 -b .bz1791792-4
+%patch6 -p1 -b .bz1809864-1
+%patch7 -p1 -b .bz1809864-2
+%patch8 -p1 -b .bz1816653-1
 
 %build
 %if %{with runautogen}
@@ -254,7 +274,7 @@ fi
 %{_mandir}/man8/corosync-quorumtool.8*
 %{_mandir}/man5/corosync.conf.5*
 %{_mandir}/man5/votequorum.5*
-%{_mandir}/man8/cmap_keys.8*
+%{_mandir}/man7/cmap_keys.7*
 
 # library
 #
@@ -387,6 +407,36 @@ fi
 %endif
 
 %changelog
+* Tue May 26 2020 Jan Friesse <jfriesse@redhat.com> 3.0.3-4
+- Resolves: rhbz#1780137
+- Resolves: rhbz#1791792
+- Resolves: rhbz#1809864
+- Resolves: rhbz#1816653
+
+- votequorum: Ignore the icmap_get_* return value (rhbz#1780137)
+- merge upstream commit cddd62f972bca276c934e58f08da84071cec1ddb (rhbz#1780137)
+- man: move cmap_keys man page from section 8 to 7 (rhbz#1791792)
+- merge upstream commit f1d36307e524f9440733f0b01a9fc627a0e1cac7 (rhbz#1791792)
+- votequorum: Reflect runtime change of 2Node to WFA (rhbz#1780137)
+- merge upstream commit 8ce65bf951bc1e5b2d64b60ea027fbdc551d4fc8 (rhbz#1780137)
+- stats: Add stats for scheduler misses (rhbz#1791792)
+- merge upstream commit 48b6894ef41e9a06ccbb696d062d86ef60dc2c4b (rhbz#1791792)
+- stats: Use nanoseconds from epoch for schedmiss (rhbz#1791792)
+- merge upstream commit ebd05fa00826c366922e619b012a0684c6856539 (rhbz#1791792)
+- main: Add schedmiss timestamp into message (rhbz#1791792)
+- merge upstream commit 35662dd0ec53f456445c30c0ef92892f47b25aa2 (rhbz#1791792)
+- votequorum: Change check of expected_votes (rhbz#1809864)
+- merge upstream commit 0c16442f2d93f32a229b87d2672e2dc8025ec704 (rhbz#1809864)
+- quorumtool: exit on invalid expected votes (rhbz#1809864)
+- merge upstream commit 5f543465bb3506b7f4929a426f1c22a9c854cecd (rhbz#1809864)
+- votequorum: set wfa status only on startup (rhbz#1816653)
+- merge upstream commit ca320beac25f82c0c555799e647a47975a333c28 (rhbz#1816653)
+
+* Tue Apr 28 2020 Jan Friesse <jfriesse@redhat.com> - 3.0.3-3
+- Resolves: rhbz#1828295
+
+- Add explicit spausedd dependency for revdeps CI test
+
 * Mon Nov 25 2019 Jan Friesse <jfriesse@redhat.com> - 3.0.3-2
 - Related: rhbz#1745623
 
