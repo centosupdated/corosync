@@ -29,7 +29,7 @@
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
 Version: 2.4.5
-Release: 4%{?gitver}%{?dist}
+Release: 7%{?gitver}%{?dist}
 License: BSD
 Group: System Environment/Base
 URL: http://corosync.github.io/corosync/
@@ -43,9 +43,15 @@ Source1: https://github.com/jfriesse/spausedd/releases/download/%{spausedd_versi
 %endif
 
 Patch0: bz1656492-1-totem-Increase-ring_id-seq-after-load.patch
+Patch1: bz1780134-1-votequorum-Ignore-the-icmap_get_-return-value.patch
+Patch2: bz1780134-2-votequorum-Reflect-runtime-change-of-2Node-to-WFA.patch
+Patch3: bz1679792-1-votequorum-set-wfa-status-only-on-startup.patch
+Patch4: bz1835885-1-stats-Add-basic-schedule-miss-stats-to-needle.patch
+Patch5: bz1835885-2-main-Add-schedmiss-timestamp-into-message.patch
+Patch6: bz1835885-3-main-Make-schedmiss-in-cmap-and-log-equal.patch
 
 %if 0%{?rhel}
-ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
+ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %endif
 
 # Runtime bits
@@ -111,6 +117,12 @@ BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 %endif
 
 %patch0 -p1 -b .bz1656492-1
+%patch1 -p1 -b .bz1780134-1
+%patch2 -p1 -b .bz1780134-2
+%patch3 -p1 -b .bz1679792-1
+%patch4 -p1 -b .bz1835885-1
+%patch5 -p1 -b .bz1835885-2
+%patch6 -p1 -b .bz1835885-3
 
 %build
 %if %{with runautogen}
@@ -619,6 +631,31 @@ fi
 %endif
 
 %changelog
+* Fri Jun 5 2020 Jan Friesse <jfriesse@redhat.com> 2.4.5-7
+- Related: rhbz#1835885
+
+- main: Make schedmiss in cmap and log equal (rhbz#1835885)
+- merge upstream commit 44c1c8ea31f981bdd7856d4eb8f4ac49f95a85e3 (rhbz#1835885)
+
+* Thu May 28 2020 Jan Friesse <jfriesse@redhat.com> 2.4.5-6
+- Resolves: rhbz#1835885
+
+- stats: Add basic schedule-miss stats to needle (rhbz#1835885)
+- merge upstream commit 274fda334a84253222e01b779349784ec552921b (rhbz#1835885)
+- main: Add schedmiss timestamp into message (rhbz#1835885)
+- merge upstream commit 3166a87749fa4817d90ed335f3c5843fc38e7304 (rhbz#1835885)
+
+* Tue Mar 24 2020 Jan Friesse <jfriesse@redhat.com> 2.4.5-5
+- Resolves: rhbz#1679792
+- Resolves: rhbz#1780134
+
+- votequorum: Ignore the icmap_get_* return value (rhbz#1780134)
+- merge upstream commit 8ad3c6bbb4556332c5a6b7fecdab73310c045b24 (rhbz#1780134)
+- votequorum: Reflect runtime change of 2Node to WFA (rhbz#1780134)
+- merge upstream commit bfbed8c320b0c0c5d3db48630f3de77e5fd62b75 (rhbz#1780134)
+- votequorum: set wfa status only on startup (rhbz#1679792)
+- merge upstream commit 6894792d76b1e8932bc822bb040933ae17e1a0c7 (rhbz#1679792)
+
 * Wed Aug 07 2019 Jan Friesse <jfriesse@redhat.com> - 2.4.5-4
 - Related: rhbz#1737884
 
