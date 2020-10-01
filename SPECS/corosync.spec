@@ -51,7 +51,7 @@ Patch5: bz1835885-2-main-Add-schedmiss-timestamp-into-message.patch
 Patch6: bz1835885-3-main-Make-schedmiss-in-cmap-and-log-equal.patch
 
 %if 0%{?rhel}
-ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
+ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
 %endif
 
 # Runtime bits
