@@ -22,21 +22,11 @@
 
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
-Version: 3.0.3
-Release: 4%{?gitver}%{?dist}
+Version: 3.1.0
+Release: 1%{?gitver}%{?dist}
 License: BSD
 URL: http://corosync.github.io/corosync/
 Source0: http://build.clusterlabs.org/corosync/releases/%{name}-%{version}%{?gittarver}.tar.gz
-
-Patch0: bz1780137-1-votequorum-Ignore-the-icmap_get_-return-value.patch
-Patch1: bz1791792-1-man-move-cmap_keys-man-page-from-section-8-to-7.patch
-Patch2: bz1780137-2-votequorum-Reflect-runtime-change-of-2Node-to-WFA.patch
-Patch3: bz1791792-2-stats-Add-stats-for-scheduler-misses.patch
-Patch4: bz1791792-3-stats-Use-nanoseconds-from-epoch-for-schedmiss.patch
-Patch5: bz1791792-4-main-Add-schedmiss-timestamp-into-message.patch
-Patch6: bz1809864-1-votequorum-Change-check-of-expected_votes.patch
-Patch7: bz1809864-2-quorumtool-exit-on-invalid-expected-votes.patch
-Patch8: bz1816653-1-votequorum-set-wfa-status-only-on-startup.patch
 
 %if %{with spausedd}
 Source1: https://github.com/jfriesse/spausedd/releases/download/%{spausedd_version}/spausedd-%{spausedd_version}.tar.gz
@@ -50,14 +40,16 @@ Source1: https://github.com/jfriesse/spausedd/releases/download/%{spausedd_versi
 # The automatic dependency overridden in favor of explicit version lock
 Requires: corosynclib%{?_isa} = %{version}-%{release}
 
+# Support crypto reload
+Requires: libknet1 >= 1.18
 # NSS crypto plugin should be always installed
-Requires: libknet1-crypto-nss-plugin
+Requires: libknet1-crypto-nss-plugin >= 1.18
 
 # Build bits
 BuildRequires: gcc
 BuildRequires: groff
 BuildRequires: libqb-devel
-BuildRequires: libknet1-devel
+BuildRequires: libknet1-devel >= 1.18
 BuildRequires: zlib-devel
 %if %{with runautogen}
 BuildRequires: autoconf automake libtool
@@ -98,16 +90,6 @@ BuildRequires: pkgconfig(vmguestlib)
 %else
 %setup -q -n %{name}-%{version}%{?gittarver}
 %endif
-
-%patch0 -p1 -b .bz1780137-1
-%patch1 -p1 -b .bz1791792-1
-%patch2 -p1 -b .bz1780137-2
-%patch3 -p1 -b .bz1791792-2
-%patch4 -p1 -b .bz1791792-3
-%patch5 -p1 -b .bz1791792-4
-%patch6 -p1 -b .bz1809864-1
-%patch7 -p1 -b .bz1809864-2
-%patch8 -p1 -b .bz1816653-1
 
 %build
 %if %{with runautogen}
@@ -407,6 +389,17 @@ fi
 %endif
 
 %changelog
+* Tue Oct 20 2020 Jan Friesse <jfriesse@redhat.com> 3.1.0-1
+- Resolves: rhbz#1855293
+- Resolves: rhbz#1855303
+- Resolves: rhbz#1870449
+- Resolves: rhbz#1887400
+
+- New upstream release (rhbz#1855293)
+- Support for reload of crypto configuration (rhbz#1855303)
+- Increase default token timeout to 3000ms (rhbz#1870449)
+- Add support for nodelist callback into quorum service (rhbz#1887400)
+
 * Tue May 26 2020 Jan Friesse <jfriesse@redhat.com> 3.0.3-4
 - Resolves: rhbz#1780137
 - Resolves: rhbz#1791792
