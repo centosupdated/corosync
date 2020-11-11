@@ -17,13 +17,13 @@
 %global gittarver %{?numcomm:.%{numcomm}}%{?alphatag:-%{alphatag}}%{?dirty:-%{dirty}}
 
 %if %{with spausedd}
-%global spausedd_version 20190807
+%global spausedd_version 20201110
 %endif
 
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
 Version: 3.1.0
-Release: 1%{?gitver}%{?dist}
+Release: 2%{?gitver}%{?dist}
 License: BSD
 URL: http://corosync.github.io/corosync/
 Source0: http://build.clusterlabs.org/corosync/releases/%{name}-%{version}%{?gittarver}.tar.gz
@@ -389,6 +389,11 @@ fi
 %endif
 
 %changelog
+* Tue Nov 10 2020 Jan Friesse <jfriesse@redhat.com> 3.1.0-2
+- Resolves: rhbz#1896309
+
+- Fix log_perror (rhbz#1896309)
+
 * Tue Oct 20 2020 Jan Friesse <jfriesse@redhat.com> 3.1.0-1
 - Resolves: rhbz#1855293
 - Resolves: rhbz#1855303
