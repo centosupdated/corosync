@@ -17,16 +17,18 @@
 %global gittarver %{?numcomm:.%{numcomm}}%{?alphatag:-%{alphatag}}%{?dirty:-%{dirty}}
 
 %if %{with spausedd}
-%global spausedd_version 20201110
+%global spausedd_version 20201112
 %endif
 
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
 Version: 3.1.0
-Release: 2%{?gitver}%{?dist}
+Release: 3%{?gitver}%{?dist}
 License: BSD
 URL: http://corosync.github.io/corosync/
 Source0: http://build.clusterlabs.org/corosync/releases/%{name}-%{version}%{?gittarver}.tar.gz
+
+Patch0: bz1896493-1-totemknet-Check-both-cipher-and-hash-for-crypto.patch
 
 %if %{with spausedd}
 Source1: https://github.com/jfriesse/spausedd/releases/download/%{spausedd_version}/spausedd-%{spausedd_version}.tar.gz
@@ -90,6 +92,8 @@ BuildRequires: pkgconfig(vmguestlib)
 %else
 %setup -q -n %{name}-%{version}%{?gittarver}
 %endif
+
+%patch0 -p1 -b .bz1896493-1
 
 %build
 %if %{with runautogen}
@@ -389,6 +393,13 @@ fi
 %endif
 
 %changelog
+* Thu Nov 12 2020 Jan Friesse <jfriesse@redhat.com> 3.1.0-3
+- Resolves: rhbz#1897085
+- Resolves: rhbz#1896493
+
+- spausedd: Add ability to move process into root cgroup (rhbz#1897085)
+- totemknet: Check both cipher and hash for crypto (rhbz#1896493)
+
 * Tue Nov 10 2020 Jan Friesse <jfriesse@redhat.com> 3.1.0-2
 - Resolves: rhbz#1896309
 
