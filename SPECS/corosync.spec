@@ -53,7 +53,7 @@ Patch7: bz1896311-1-Fix-log_perror.patch
 Patch8: bz1897087-1-Add-ability-to-move-process-into-root-cgroup.patch
 
 %if 0%{?rhel}
-ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
+ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
 %endif
 
 # Runtime bits
