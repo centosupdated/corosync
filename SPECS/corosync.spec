@@ -29,7 +29,7 @@
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
 Version: 2.4.5
-Release: 7%{?gitver}%{?dist}
+Release: 7%{?gitver}%{?dist}.1
 License: BSD
 Group: System Environment/Base
 URL: http://corosync.github.io/corosync/
@@ -49,9 +49,11 @@ Patch3: bz1679792-1-votequorum-set-wfa-status-only-on-startup.patch
 Patch4: bz1835885-1-stats-Add-basic-schedule-miss-stats-to-needle.patch
 Patch5: bz1835885-2-main-Add-schedmiss-timestamp-into-message.patch
 Patch6: bz1835885-3-main-Make-schedmiss-in-cmap-and-log-equal.patch
+Patch7: bz1896311-1-Fix-log_perror.patch
+Patch8: bz1897087-1-Add-ability-to-move-process-into-root-cgroup.patch
 
 %if 0%{?rhel}
-ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
+ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %endif
 
 # Runtime bits
@@ -123,6 +125,8 @@ BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 %patch4 -p1 -b .bz1835885-1
 %patch5 -p1 -b .bz1835885-2
 %patch6 -p1 -b .bz1835885-3
+%patch7 -p1 -d spausedd-%{spausedd_version}
+%patch8 -p1 -d spausedd-%{spausedd_version}
 
 %build
 %if %{with runautogen}
@@ -631,6 +635,13 @@ fi
 %endif
 
 %changelog
+* Fri Jan 15 2021 Jan Friesse <jfriesse@redhat.com> 2.4.5-7.1
+- Resolves: rhbz#1896311
+- Resolves: rhbz#1897087
+
+- spausedd: Fix log_perror (rhbz#1896311)
+- spausedd: Add ability to move process into root cgroup (rhbz#1897087)
+
 * Fri Jun 5 2020 Jan Friesse <jfriesse@redhat.com> 2.4.5-7
 - Related: rhbz#1835885
 
