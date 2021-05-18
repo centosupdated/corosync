@@ -23,12 +23,13 @@
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
 Version: 3.1.0
-Release: 3%{?gitver}%{?dist}
+Release: 3%{?gitver}%{?dist}.1
 License: BSD
 URL: http://corosync.github.io/corosync/
 Source0: http://build.clusterlabs.org/corosync/releases/%{name}-%{version}%{?gittarver}.tar.gz
 
 Patch0: bz1896493-1-totemknet-Check-both-cipher-and-hash-for-crypto.patch
+Patch1: bz1951049-1-knet-pass-correct-handle-to-knet_handle_compress.patch
 
 %if %{with spausedd}
 Source1: https://github.com/jfriesse/spausedd/releases/download/%{spausedd_version}/spausedd-%{spausedd_version}.tar.gz
@@ -94,6 +95,7 @@ BuildRequires: pkgconfig(vmguestlib)
 %endif
 
 %patch0 -p1 -b .bz1896493-1
+%patch1 -p1 -b .bz1951049-1
 
 %build
 %if %{with runautogen}
@@ -393,6 +395,11 @@ fi
 %endif
 
 %changelog
+* Mon Apr 19 2021 Jan Friesse <jfriesse@redhat.com> 3.1.0-3.1
+- Resolves: rhbz#1951049
+
+- knet: pass correct handle to knet_handle_compress (rhbz#1951049)
+
 * Thu Nov 12 2020 Jan Friesse <jfriesse@redhat.com> 3.1.0-3
 - Resolves: rhbz#1897085
 - Resolves: rhbz#1896493
