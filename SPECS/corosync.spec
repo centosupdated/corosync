@@ -22,7 +22,7 @@
 
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
-Version: 3.1.4
+Version: 3.1.5
 Release: 1%{?gitver}%{?dist}
 License: BSD
 URL: http://corosync.github.io/corosync/
@@ -389,6 +389,11 @@ fi
 %endif
 
 %changelog
+* Wed Aug 04 2021 Jan Friesse <jfriesse@redhat.com> 3.1.5-1
+- Related: rhbz#1948973
+
+- New upstream release (rhbz#1948973)
+
 * Thu Jun 03 2021 Jan Friesse <jfriesse@redhat.com> 3.1.4-1
 - Related: rhbz#1948973
 - Resolves: rhbz#1962139
