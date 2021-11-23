@@ -29,7 +29,7 @@
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
 Version: 2.4.5
-Release: 7%{?gitver}%{?dist}.1
+Release: 7%{?gitver}%{?dist}.2
 License: BSD
 Group: System Environment/Base
 URL: http://corosync.github.io/corosync/
@@ -51,9 +51,10 @@ Patch5: bz1835885-2-main-Add-schedmiss-timestamp-into-message.patch
 Patch6: bz1835885-3-main-Make-schedmiss-in-cmap-and-log-equal.patch
 Patch7: bz1896311-1-Fix-log_perror.patch
 Patch8: bz1897087-1-Add-ability-to-move-process-into-root-cgroup.patch
+Patch9: bz2001969-1-totem-Add-cancel_hold_on_retransmit-config-option.patch
 
 %if 0%{?rhel}
-ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
+ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
 %endif
 
 # Runtime bits
@@ -127,6 +128,7 @@ BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 %patch6 -p1 -b .bz1835885-3
 %patch7 -p1 -d spausedd-%{spausedd_version}
 %patch8 -p1 -d spausedd-%{spausedd_version}
+%patch9 -p1 -b .bz2001969-1
 
 %build
 %if %{with runautogen}
@@ -635,6 +637,11 @@ fi
 %endif
 
 %changelog
+* Mon Oct 25 2021 Jan Friesse <jfriesse@redhat.com> 2.4.5-7.2
+- Resolves: rhbz#2001969
+
+- totem: Add cancel_hold_on_retransmit config option (rhbz#2001969)
+
 * Fri Jan 15 2021 Jan Friesse <jfriesse@redhat.com> 2.4.5-7.1
 - Resolves: rhbz#1896311
 - Resolves: rhbz#1897087
