@@ -54,7 +54,7 @@ Patch8: bz1897087-1-Add-ability-to-move-process-into-root-cgroup.patch
 Patch9: bz2001969-1-totem-Add-cancel_hold_on_retransmit-config-option.patch
 
 %if 0%{?rhel}
-ExclusiveArch: i686 x86_64 s390x ppc64le aarch64
+ExclusiveArch: i686 x86_64 s390x ppc64le aarch64 %{arm}
 %endif
 
 # Runtime bits
