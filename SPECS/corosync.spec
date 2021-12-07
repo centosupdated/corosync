@@ -18,10 +18,13 @@
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
 Version: 3.1.5
-Release: 2%{?gitver}%{?dist}
+Release: 3%{?gitver}%{?dist}
 License: BSD
 URL: http://corosync.github.io/corosync/
 Source0: http://build.clusterlabs.org/corosync/releases/%{name}-%{version}%{?gittarver}.tar.gz
+
+Patch0: bz2024652-1-totem-Add-cancel_hold_on_retransmit-config-option.patch
+Patch1: bz2024657-1-totemsrp-Switch-totempg-buffers-at-the-right-time.patch
 
 # Runtime bits
 # The automatic dependency overridden in favor of explicit version lock
@@ -71,6 +74,9 @@ BuildRequires: make
 
 %prep
 %setup -q -n %{name}-%{version}%{?gittarver}
+
+%patch0 -p1 -b .bz2024652-1
+%patch1 -p1 -b .bz2024657-1
 
 %build
 %if %{with runautogen}
@@ -289,6 +295,15 @@ network splits)
 %endif
 
 %changelog
+* Thu Nov 25 2021 Jan Friesse <jfriesse@redhat.com> - 3.1.5-3
+- Resolves: rhbz#2024652
+- Resolves: rhbz#2024657
+
+- totem: Add cancel_hold_on_retransmit config option (rhbz#2024652)
+- merge upstream commit cdf72925db5a81e546ca8e8d7d8291ee1fc77be4 (rhbz#2024652)
+- totemsrp: Switch totempg buffers at the right time (rhbz#2024657)
+- merge upstream commit e7a82370a7b5d3ca342d5e42e25763fa2c938739 (rhbz#2024657)
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 3.1.5-2
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
