@@ -17,15 +17,11 @@
 
 Name: corosync
 Summary: The Corosync Cluster Engine and Application Programming Interfaces
-Version: 3.1.5
-Release: 4%{?gitver}%{?dist}
+Version: 3.1.7
+Release: 1%{?gitver}%{?dist}
 License: BSD
 URL: http://corosync.github.io/corosync/
 Source0: http://build.clusterlabs.org/corosync/releases/%{name}-%{version}%{?gittarver}.tar.gz
-
-Patch0: bz2024652-1-totem-Add-cancel_hold_on_retransmit-config-option.patch
-Patch1: bz2024657-1-totemsrp-Switch-totempg-buffers-at-the-right-time.patch
-Patch2: bz2070623-1-logrotate-Use-copytruncate-method-by-default.patch
 
 # Runtime bits
 # The automatic dependency overridden in favor of explicit version lock
@@ -75,10 +71,6 @@ BuildRequires: make
 
 %prep
 %setup -q -n %{name}-%{version}%{?gittarver}
-
-%patch0 -p1 -b .bz2024652-1
-%patch1 -p1 -b .bz2024657-1
-%patch2 -p1 -b .bz2070623-1
 
 %build
 %if %{with runautogen}
@@ -297,6 +289,11 @@ network splits)
 %endif
 
 %changelog
+* Tue Nov 15 2022 Jan Friesse <jfriesse@redhat.com> - 3.1.7-1
+- Resolves: rhbz#2135861
+
+- New upstream release (rhbz#2135861)
+
 * Thu Mar 31 2022 Jan Friesse <jfriesse@redhat.com> - 3.1.5-4
 - Resolves: rhbz#2070623
 
